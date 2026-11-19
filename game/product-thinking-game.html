@@ -102,6 +102,23 @@ kbd{font:700 12px/1 var(--font-body);border:1px solid var(--line);border-bottom-
 .lessons li::before{content:"?";position:absolute;left:0;top:0;font:700 15px/1.35 var(--font-display);color:var(--lime)}
 .yourturn{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px dashed rgba(184,255,60,.45);color:var(--ink)}
 .yourturn b{color:var(--lime);font-family:var(--font-display);font-weight:600}
+/* Statement builder */
+.slots{display:grid;gap:8px;margin-top:12px}
+.slot{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;background:var(--bg-2);min-width:0}
+.slot.full{border-style:solid;border-color:rgba(184,255,60,.6)}
+.slot .k{font:800 11px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.slot.full .k{color:var(--lime)}
+.slot .v{margin-top:6px;font-size:15px}
+.slot .v.empty{color:var(--dim)}
+.mine{margin-top:6px;font-size:13px;color:var(--violet)}
+.mine.blank{color:var(--dim)}
+.fcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--panel-2)}
+.fcard .ft{font-size:15px;margin-bottom:9px}
+.fcard .opts{display:flex;flex-wrap:wrap;gap:6px}
+.fcard .btn{padding:8px 10px;font-size:12.5px}
+.fcard .btn.out{color:var(--muted)}
+.fb{min-height:1.4em;margin-top:12px;font-weight:600}
+.fb.ok{color:var(--lime)}.fb.no{color:var(--danger)}
 /* Notebook */
 #notebook .sheet{max-width:860px;padding:0;display:flex;flex-direction:column;overflow:hidden;height:min(860px,100%)}
 .nb-head{display:flex;align-items:center;gap:10px;padding:16px 18px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -188,7 +205,8 @@ select{max-width:320px}
   <div class="sheet">
     <div class="kick">A product thinking adventure</div>
     <h2 class="title-hero" id="ttl"><span>Problems</span> before <em>solutions</em>.</h2>
-    <p>Seven towns, one Question Blaster. Walk the map, enter a town, and get through it with what that lesson teaches. Your Field Notebook holds the workbook from every lesson.</p>
+    <p>Seven towns, one Question Blaster. Three towns are open from the start; later paths need things you earn in more than one town. Coins count outputs. The people you meet tell you whether you achieved an outcome.</p>
+    <p>Your Field Notebook holds the workbook from every lesson, and what you write there shows up in the towns.</p>
     <dl class="keys" id="keysList"></dl>
     <div class="row"><button class="btn primary" id="startBtn" type="button">Start</button></div>
     <p class="fine">Based on the Product Thinking pathway from the Institute of Digital Government (IDG). Progress and notebook answers are saved in this browser only.</p>
@@ -216,7 +234,20 @@ select{max-width:320px}
   </div>
 </div>
 
-<div class="modal" id="notebook" role="dialog" aria-modal="true" aria-labelledby="nbT" hidden>
+<div class="modal" id="buildModal" role="dialog" aria-modal="true" aria-labelledby="bdT" hidden>
+  <div class="sheet">
+    <div class="kick" id="bdK">Statement gate</div>
+    <h2 id="bdT"></h2>
+    <p>Place each fragment in the slot it belongs to. Some fragments belong nowhere: leave those out.</p>
+    <div class="slots" id="bdSlots"></div>
+    <h3>Fragments you are carrying</h3>
+    <div id="bdFrags"></div>
+    <p id="bdFb" class="fb" role="status"></p>
+    <div class="row"><button class="btn primary" id="bdClose" type="button">Back to the town</button></div>
+  </div>
+</div>
+
+<div class="modal" id="notebook"role="dialog" aria-modal="true" aria-labelledby="nbT" hidden>
   <div class="sheet">
     <div class="nb-head">
       <div><h2 id="nbT">Field Notebook</h2><div class="sub">Saved in this browser only</div></div>
@@ -290,199 +321,241 @@ function makeBuilder(w,h){
   };
   return b;
 }
-const sign = text => ({ t:'sign', text });
+const sign = (text, wb) => ({ t:'sign', text, wb });
 const item = (id,label,color,glyph,text,extra) => Object.assign({ t:'item', id, label, color, glyph, text }, extra||{});
 const decoy = (id,label,text) => ({ t:'decoy', id, label, text });
 const foe = (sp,extra) => Object.assign({ t:'enemy', sp }, extra||{});
 const door = (label,needs,extra) => Object.assign({ t:'door', label, needs }, extra||{});
 const lever = (id,label,effect,extra) => Object.assign({ t:'lever', id, label, effect }, extra||{});
 const cp = (label,text) => ({ t:'checkpoint', label, text });
+const frag = ref => ({ t:'frag', ref });
+const fr = (text, slot, hint, extra) => Object.assign({ text, slot, hint }, extra||{});
+const npc = (name, need, before, after) => ({ t:'npc', name, need, before, after });
+const hatch = (flag, ok, because, reason) => ({ t:'door', label:'Hatch', needs:{}, choice:{ flag, ok, because, reason } });
 
 const LEVELS = [
 { id:'l1', n:1, name:'Problem Village', lesson:'Problems Before Solutions', accent:COL.pink, w:120, h:20,
-  goal:'Bring Policy, Ops and Tech to the Outcome Gate together.',
+  relic:{ id:'problem', name:'Problem statement' },
+  goal:'Question the Solutioneers, build the problem statement from what they drop, then bring Policy, Ops and Tech to the Outcome Gate.',
   hud:[{id:'policy',label:'Policy',color:COL.pink},{id:'ops',label:'Ops',color:COL.amber},{id:'tech',label:'Tech',color:COL.cyan}],
+  statements:{ problem:{ title:'Problem statement', wb:'l1-ps',
+    slots:[{key:'who',label:'Who has the problem'},{key:'what',label:'What goes wrong today'}] } },
+  frags:{
+    who:fr('Citizens applying for government services','who','It names who has the problem.'),
+    what:fr('retype the same details on form after form','what','It says what goes wrong today.'),
+    feature:fr('Build a shared forms feature',null,'That is a solution. A problem statement names no feature and no technology.'),
+    shipped:fr('We shipped twelve features this quarter',null,'That is an output. It says nothing about what goes wrong for people.')
+  },
   build(b){
     b.frame();
-    b.at(2,18,'P').at(5,18,'1').str(8,15,'o o o o').str(19,17,'o o').at(16,18,'2');
+    b.at(2,18,'P').at(5,18,'1').at(7,18,'c').str(8,15,'o o o o').at(16,18,'2').at(18,18,'B').str(19,17,'o o');
     b.box(22,16,31,18,'#').at(26,15,'A').str(23,13,'o o o');
     b.row(32,37,13,'=').row(37,41,10,'=').at(40,9,'K').str(33,12,'o o');
-    b.str(34,17,'o o o').at(40,18,'A');
+    b.str(34,17,'o o').at(35,18,'M').at(39,18,'N').at(41,18,'5').col(42,0,14,'#').col(42,15,18,'S');
     b.row(44,58,18,'^').row(46,48,16,'=').row(51,53,14,'=').row(56,58,15,'=').at(52,13,'G').str(46,13,'o o').str(51,11,'o o');
     b.at(60,18,'C');
     b.row(61,63,16,'=').row(63,65,13,'=');
-    b.row(66,82,13,'#').row(66,82,7,'#').col(66,7,9,'#').col(66,10,12,'L').col(82,7,12,'#').at(74,12,'3').str(69,10,'o o o o o');
-    b.at(86,18,'B').str(88,15,'o o').box(92,16,95,18,'#').at(94,14,'T');
-    b.at(100,18,'4').col(104,0,14,'#').col(104,15,18,'O').str(106,16,'o o o').at(112,18,'X');
+    b.row(66,82,13,'#').row(66,82,7,'#').col(66,7,9,'#').col(66,10,12,'L').col(82,7,12,'#').at(72,12,'3').at(77,12,'d').str(69,10,'o o o o o');
+    b.at(86,18,'Q').str(88,15,'o o').box(92,16,95,18,'#').at(94,14,'T');
+    b.at(98,18,'e').at(100,18,'4').col(104,0,14,'#').col(104,15,18,'O').str(106,16,'o o o').at(112,18,'X');
   },
   legend:{
-    '1':sign('Problem Village. Coins are outputs: shiny and easy to count. The Outcome Gate at the far end wants something else.'),
-    '2':sign('Solutioneers shout answers before anyone knows the problem. Stop them with a question.'),
-    '3':sign('Launch Hall. You shipped 12 outputs and threw a launch party. Nothing changed for citizens. An output is not an outcome.'),
-    '4':sign('The Outcome Gate. Policy, Ops and Tech have to arrive together: one effort, not separate silos.'),
+    '1':sign('Problem Village. Coins are outputs: shiny and easy to count. They change nobody\'s life. Watch the people here instead.'),
+    '2':sign('Solutioneers shout answers before anyone knows the problem. Question them and see what falls out.'),
+    '3':sign('Launch Hall. You shipped 12 outputs and threw a launch party. Ask the guest how her forms are going.'),
+    '4':sign('The Outcome Gate. Policy, Ops and Tech have to arrive together: one effort, not separate silos.','l1-ps'),
+    '5':sign('The Problem Statement Gate. Press up here to place what you have collected. Not everything you picked up belongs.'),
     'K':item('policy','Policy',COL.pink,'P','Policy key. The gate needs Ops and Tech too.'),
     'G':item('ops','Ops',COL.amber,'O','Ops key. Policy, Ops and Tech work as one effort.'),
     'T':item('tech','Tech',COL.cyan,'T','Tech key. Technology alone does not open the gate.'),
     'L':door('Launch Hall',{coins:12},{lock:'Launch Hall: 12 outputs to get in. Keep collecting coins.',openMsg:'12 outputs shipped. The Launch Hall opens.'}),
-    'O':door('Outcome Gate',{items:['policy','ops','tech']},{lock:'The Outcome Gate needs Policy, Ops and Tech together.',openMsg:'Policy, Ops and Tech together. Citizens stop retyping details they already gave.'}),
-    'A':foe('solutioneer'), 'B':foe('hopper')
+    'S':door('Problem Statement Gate',{stmt:'problem'},{lock:'Press up to build the problem statement.',openMsg:'Who has the problem and what goes wrong, with no solution in it. The gate opens.'}),
+    'O':door('Outcome Gate',{items:['policy','ops','tech']},{flag:'outcome',wbShow:'l1-ps',lock:'The Outcome Gate needs Policy, Ops and Tech together.',openMsg:'Policy, Ops and Tech together. Watch what happens to the people.'}),
+    'A':foe('solutioneer',{drops:{frag:'feature'}}), 'M':foe('solutioneer',{drops:{frag:'who'}}), 'N':foe('solutioneer',{drops:{frag:'what'}}),
+    'B':foe('hopper',{drops:{frag:'shipped'}}), 'Q':foe('hopper'),
+    'c':npc('Mdm Tan',{flags:['outcome']},'I have typed my address into 15 forms this year.','The form already knew my details. Done in a minute.'),
+    'd':npc('Ms Lim',{flags:['outcome']},'Lovely launch party. My forms are exactly the same.','Now the forms remember what I gave last time.'),
+    'e':npc('Aisha',{flags:['outcome']},'I gave up on a benefit I qualify for. Too many forms.','I finally applied. It took one form.')
   },
   outro:{ title:'Problem Village cleared',
-    lines:['Problems before solutions: you questioned the Solutioneers instead of building what they shouted.',
-      'Outcomes over outputs: coins opened the Launch Hall, where nothing changed. The Outcome Gate needed a real change.',
+    lines:['Problems before solutions: the statement gate took who and what goes wrong, and refused the feature.',
+      'Outcomes over outputs: the coins and the launch party helped nobody. The people changed only when the Outcome Gate opened.',
       'Policy, Ops and Tech together: no single key opened the gate.'],
     turn:'Write the problem your game solves in one or two sentences. Name no feature and no technology.' }
 },
 { id:'l2', n:2, name:'Whys Well', lesson:'The Five Whys', accent:COL.cyan, w:42, h:50,
-  goal:'Ask why five times. Each answer opens the hatch to the next level down.',
+  relic:{ id:'root', name:'Root cause' },
+  goal:'Ask why five times. Stand on a hatch to read its answer, press down to choose it.',
   hud:[{id:'why1',label:'Why 1'},{id:'why2',label:'Why 2'},{id:'why3',label:'Why 3'},{id:'why4',label:'Why 4'},{id:'why5',label:'Why 5'}],
   build(b){
     b.frame();
-    b.row(1,40,9,'#').row(34,37,9,'H');
-    b.row(1,40,17,'#').row(4,7,17,'I');
-    b.row(1,40,25,'#').row(37,40,25,'J');
-    b.row(1,40,33,'#').row(1,4,33,'K');
-    b.row(1,40,41,'#').row(14,17,41,'M');
-    b.at(2,8,'P').at(5,8,'1').row(10,14,6,'=').at(12,5,'q').str(16,7,'o o o').at(20,8,'E').at(28,8,'E').at(32,8,'2');
-    b.at(30,16,'3').at(25,16,'L').at(18,16,'E').row(13,16,14,'=').str(13,12,'o o').row(2,7,14,'=').at(4,13,'r');
-    b.at(9,24,'4').at(12,24,'N').at(20,24,'E').box(30,22,36,24,'#').at(33,21,'s').str(24,23,'o o o');
-    b.at(35,32,'5').row(20,26,32,'^').row(22,24,30,'=').at(14,32,'E').row(6,10,30,'=').at(8,29,'t').str(22,28,'o o');
-    b.at(7,40,'6').at(22,40,'E').box(28,38,32,40,'#').box(34,36,40,40,'#').at(37,35,'u').str(29,36,'o o');
-    b.at(11,48,'7').at(20,48,'E').at(24,48,'R').col(33,42,48,'#').at(37,48,'B').at(30,48,'8').col(5,42,43,'#').col(5,44,48,'Z').at(2,48,'X');
+    for (const y of [9,17,25,33,41]) b.row(1,40,y,'#');
+    b.row(6,8,9,'H').row(19,21,9,'I').row(32,34,9,'J');
+    b.row(6,8,17,'K').row(19,21,17,'L').row(32,34,17,'M');
+    b.row(6,8,25,'N').row(19,21,25,'O').row(32,34,25,'Q');
+    b.row(6,8,33,'R').row(19,21,33,'S').row(32,34,33,'T');
+    b.row(6,8,41,'U').row(19,21,41,'V').row(32,34,41,'A');
+    b.at(2,8,'P').at(4,8,'1').at(11,8,'c').str(12,6,'o o o').at(15,8,'E').at(27,8,'E').at(37,8,'2');
+    b.at(13,16,'3').at(15,16,'F').at(27,16,'E').row(24,29,14,'=').str(25,12,'o o o');
+    b.at(13,24,'4').at(27,24,'G').at(15,24,'E').row(10,16,22,'=').str(11,20,'o o o');
+    b.at(13,32,'5').row(24,29,32,'^').row(25,28,30,'=').at(11,32,'E').str(25,28,'o o');
+    b.at(13,40,'6').at(26,40,'E').box(37,38,40,40,'#').str(37,36,'o o');
+    b.at(11,48,'7').at(20,48,'E').at(24,48,'W').at(28,48,'d').at(30,48,'8').col(33,42,48,'#').at(37,48,'Y').col(5,42,43,'#').col(5,44,48,'Z').at(2,48,'X');
   },
   legend:{
-    '1':sign('Whys Well. Problem: applicants can\'t access grants. Find the answer on each level and the hatch to the next level opens.'),
-    '2':sign('Hatches open once you hold an answer. Symptom Slimes wake up again after you stun them.'),
-    '3':sign('Why 1 · Applications take too long to process. Why?'),
-    '4':sign('Why 2 · Officers spend too much time going back and forth. Why?'),
-    '5':sign('Why 3 · Applications keep coming in incomplete. Why?'),
-    '6':sign('Why 4 · The form is full of internal jargon. Why?'),
-    '7':sign('Why 5 · The form was designed around how the agency works, not how applicants think. Pull the fix that is in your control and close to the root (press up).'),
+    '1':sign('Whys Well. Problem: applicants can\'t access grants. Each hatch offers an answer to "why?". Stand on one to read it, press down to choose it.'),
+    '2':sign('Choose an answer that explains. Skip ones that blame people or jump to a fix. Wrong turns let symptoms loose.'),
+    '3':sign('Why 1: applications take too long to process. So why does that happen?','l2-w1'),
+    '4':sign('Why 2: officers spend too much time going back and forth. Why?','l2-w2'),
+    '5':sign('Why 3: applications keep coming in incomplete. Why?','l2-w3'),
+    '6':sign('Why 4: the form is full of internal jargon. Why?','l2-w4'),
+    '7':sign('Why 5: the form was designed around how the agency works, not how applicants think. Pull the fix in your control, closest to the root (press up).','l2-w5'),
     '8':sign('Behind the grate: "Rebuild how every agency works". It is outside your sphere of influence.'),
-    'q':item('why1','Why 1',COL.cyan,'1','Why 1: applications take too long to process.'),
-    'r':item('why2','Why 2',COL.cyan,'2','Why 2: officers spend too much time going back and forth.'),
-    's':item('why3','Why 3',COL.cyan,'3','Why 3: applications keep coming in incomplete.'),
-    't':item('why4','Why 4',COL.cyan,'4','Why 4: the form is full of internal jargon.'),
-    'u':item('why5','Why 5',COL.cyan,'5','Why 5: the form was designed around how the agency works, not how applicants think.'),
-    'H':door('Hatch',{items:['why1']},{lock:'The hatch needs an answer. Find Why 1 up here.',openMsg:'Answer in hand. Down you go: why does that happen?'}),
-    'I':door('Hatch',{items:['why2']},{lock:'The hatch needs an answer. Find Why 2 on this level.'}),
-    'J':door('Hatch',{items:['why3']},{lock:'The hatch needs an answer. Find Why 3 on this level.'}),
-    'K':door('Hatch',{items:['why4']},{lock:'The hatch needs an answer. Find Why 4 on this level.'}),
-    'M':door('Hatch',{items:['why5']},{lock:'The hatch needs an answer. Find Why 5 on this level.'}),
+    'H':hatch('why1',false,'We need a new grants portal','That is a solution, not a cause. It skips the question.'),
+    'I':hatch('why1',true,'Applications take too long to process','Right. Now ask why that happens.'),
+    'J':hatch('why1',false,'Applicants don\'t really want grants','That blames the applicants, and nothing shows it is true.'),
+    'K':hatch('why2',false,'Buy a faster processing system','That is a fix, not a cause. Keep asking why.'),
+    'L':hatch('why2',false,'Officers are lazy','Blaming people gives you nothing to fix. Ask why the work takes so long.'),
+    'M':hatch('why2',true,'Officers spend too much time going back and forth','Right. Why all the back and forth?'),
+    'N':hatch('why3',true,'Applications keep coming in incomplete','Right. Why are they incomplete?'),
+    'O':hatch('why3',false,'Hire more officers','That is a fix, not a cause. Keep asking why.'),
+    'Q':hatch('why3',false,'Officers like to double-check everything','Maybe, but they go back and forth because something is missing. Look at what arrives.'),
+    'R':hatch('why4',false,'Applicants are careless','That blames the applicants. Ask what makes the form hard to complete.'),
+    'S':hatch('why4',true,'The form is full of internal jargon','Right. Why is the jargon there?'),
+    'T':hatch('why4',false,'Add a chatbot to explain the form','That is a fix, not a cause. Keep asking why.'),
+    'U':hatch('why5',true,'The form was designed around how the agency works, not how applicants think','Right. That is a root cause you can act on.'),
+    'V':hatch('why5',false,'Translate the form into plain English','That fixes what you just found. Ask why the jargon got there first.'),
+    'A':hatch('why5',false,'Government is just like that','That is outside your sphere of influence, and gives you nothing to act on.'),
     'Z':door('Exit',{flags:['rootfix']},{lock:'Locked. Pull the lever that fixes the root cause.'}),
-    'L':lever('faster','Buy a faster processing system','symptom',{msg:'Faster system installed. Applications still arrive incomplete, so the slimes are back. That fixed a symptom.'}),
-    'N':lever('hire','Hire more officers','symptom',{msg:'More officers hired. They still chase missing details, and the slimes are back. Another symptom.'}),
-    'R':lever('redesign','Redesign the form','root',{msg:'Form redesigned around how applicants think. Complete applications flow in and every symptom clears. The exit is open.'}),
-    'B':lever('rebuild','Rebuild how every agency works','none',{msg:'Outside your sphere of influence.'}),
-    'E':foe('slime')
+    'F':lever('faster','Buy a faster processing system','symptom',{msg:'Faster system installed. Applications still arrive incomplete, so the slimes are back. That fixed a symptom.'}),
+    'G':lever('hire','Hire more officers','symptom',{msg:'More officers hired. They still chase missing details, and the slimes are back. Another symptom.'}),
+    'W':lever('redesign','Redesign the form','root',{msg:'Form redesigned around how applicants think. Complete applications flow in and every symptom clears. The exit is open.'}),
+    'Y':lever('rebuild','Rebuild how every agency works','none',{msg:'Outside your sphere of influence.'}),
+    'E':foe('slime'),
+    'c':npc('Mr Rahman',{flags:['rootfix']},'My grant application bounced back again. Something is always missing.','The new form made sense. Approved first time.'),
+    'd':npc('Officer Wee',{flags:['rootfix']},'I spend my day chasing applicants for missing details.','Applications arrive complete now. I review them instead of chasing.')
   },
   outro:{ title:'Whys Well cleared',
-    lines:['Five whys took you from "applicants can\'t access grants" down to how the form was designed.',
-      'A faster system and more officers only fixed symptoms. The slimes came back.',
-      'You fixed the form, not the processing system: a cause in your control, close to the root. "Rebuild every agency" was out of reach.'],
+    lines:['Five choices took you from "applicants can\'t access grants" down to how the form was designed.',
+      'Answers that blamed people or jumped to a fix were wrong turns, and each one let a symptom loose.',
+      'You fixed the form, not the processing system: a cause in your control, close to the root.'],
     turn:'Take the problem from Lesson 1 and ask why five times. Answer each why in a line.' }
 },
 { id:'l3', n:3, name:'Clarity Citadel', lesson:'The 4Cs', accent:COL.violet, w:112, h:32, dark:true,
-  goal:'Gather Clarity, Consequence, Cause and Confirmation. Bring no solutions.',
-  hud:[{id:'clarity',label:'Clarity',color:COL.cyan},{id:'consequence',label:'Consequence',color:COL.pink},{id:'cause',label:'Cause',color:COL.lime},{id:'confirmation',label:'Confirmation',color:COL.amber}],
-  derive:[{needs:['ev1','ev2'],adds:'confirmation',msg:'Confirmation assembled: evidence that the problem is real, significant and worth prioritising.'}],
+  relic:{ id:'4cs', name:'4Cs statement' },
+  goal:'Collect fragments, then place each in the right C at the Problem Statement Gate. Leave out what does not belong.',
+  statements:{ '4cs':{ title:'Problem statement (4Cs)',
+    slots:[{key:'clarity',label:'Clarity',wb:'l3-cl'},{key:'consequence',label:'Consequence',wb:'l3-co'},{key:'cause',label:'Cause',wb:'l3-ca'},{key:'confirmation',label:'Confirmation',wb:'l3-cf'}] } },
+  frags:{
+    clarity:fr('Citizens fill in the same information 15+ times. Each form takes 20 to 30 minutes. Many give up.','clarity','It says who is affected, what they are trying to do, and how badly it goes wrong.',{effect:'light'}),
+    consequence:fr('Citizens lose support they qualify for. Trust erodes. The burden falls on those least equipped.','consequence','It says what happens if nobody solves this.'),
+    cause:fr('Services were built independently, by different agencies, at different times, with no shared data layer.','cause','It explains why the problem exists, at the root.'),
+    evidence:fr('68% of transactions abandoned due to form-filling frustration. 204,000 incomplete out of 300,000 a year.','confirmation','It is evidence that the problem is real and significant.'),
+    vague:fr('Users seem unhappy with forms',null,'Too vague: no who, no how bad, no number. It fits no C.'),
+    solution:fr('Build a shared form!',null,'That is a solution. A problem statement leaves the solution open.')
+  },
   build(b){
     b.frame().box(1,23,110,30,'#').box(50,23,57,30,' ');
-    b.at(2,22,'P').at(4,22,'1').str(6,19,'o o o');
-    b.box(13,21,15,22,'#').box(16,18,19,22,'#').at(18,16,'Y').at(10,16,'V');
-    b.at(23,22,'2').row(26,41,22,'^').row(27,40,20,'~').at(34,18,'Q').str(28,17,'o o o o o o');
-    b.at(44,22,'C').at(47,22,'3').row(51,53,28,'=').row(54,56,25,'=').at(53,30,'U').at(40,14,'V').str(51,26,'o o');
-    b.row(60,62,20,'=').row(64,67,17,'=').at(65,15,'g').at(72,17,'V').str(69,21,'o o o');
-    b.row(80,83,20,'=').row(84,87,17,'=').row(88,90,14,'=').at(89,12,'h').at(84,11,'V');
-    b.row(94,97,20,'=').at(95,18,'z');
+    b.at(2,22,'P').at(4,22,'1').at(7,22,'c').str(6,19,'o o o');
+    b.box(13,21,15,22,'#').box(16,18,19,22,'#').at(12,15,'V');
+    b.at(23,22,'2').row(26,41,22,'^').row(27,40,20,'~').at(34,18,'Q').str(28,17,'o o o o o o').at(40,14,'K');
+    b.at(44,22,'C').at(47,22,'3').row(51,53,28,'=').row(54,56,25,'=').at(53,30,'U').str(51,26,'o o');
+    b.row(60,62,20,'=').row(64,67,17,'=').at(66,14,'Y').str(69,21,'o o o').at(73,18,'W');
+    b.row(80,83,20,'=').row(84,87,17,'=').row(88,90,14,'=').at(84,11,'K').str(88,12,'o o');
+    b.at(92,22,'d').row(94,97,20,'=').at(95,18,'z');
     b.at(99,22,'4').col(102,0,18,'#').col(102,19,22,'G').at(107,22,'X').str(104,21,'o o');
   },
   legend:{
-    '1':sign('Clarity Citadel. It is foggy: you cannot see who is affected or how badly. Find Clarity first.'),
+    '1':sign('Clarity Citadel. It is foggy: nobody can see who is affected or how badly. Vague things float in the dark. Question them.'),
     '2':sign('The Trust Bridge erodes under your feet, the way trust erodes while a problem stays unsolved. Keep moving.'),
-    '3':sign('The Cause sits at the root, at the bottom of this shaft. Connect it back to your Five Whys.'),
-    '4':sign('The Problem Statement Gate wants all four Cs, and no solutions.'),
-    'Y':item('clarity','Clarity',COL.cyan,'C','Clarity: citizens fill in the same information 15+ times. Each form takes 20 to 30 minutes. Many give up and miss out on benefits.',{effect:'light'}),
-    'Q':item('consequence','Consequence',COL.pink,'C','Consequence: citizens lose support they qualify for. Trust erodes. The burden falls heaviest on those least equipped.'),
-    'U':item('cause','Cause',COL.lime,'C','Cause: services were built independently, by different agencies, at different times, with no shared data layer.'),
-    'g':item('ev1','Evidence',COL.amber,'%','Evidence: 68% of transactions abandoned due to form-filling frustration.'),
-    'h':item('ev2','Evidence',COL.amber,'#','Evidence: 204,000 incomplete out of 300,000 annually.'),
-    'z':decoy('solution','Build a shared form!','You picked up a solution: "Build a shared form!" It looks great.'),
-    'G':door('Problem Statement Gate',{items:['clarity','consequence','cause','confirmation']},{rejectDecoy:true,
-      decoyMsg:'The gate rejects "Build a shared form!". A problem statement names no solution. You drop it.',
-      lock:'The gate needs all four Cs: Clarity, Consequence, Cause and Confirmation.',
-      openMsg:'Four Cs, no solution. The statement points at the problem and leaves the solution open.'}),
-    'V':foe('vague')
+    '3':sign('Something sits at the root, at the bottom of this shaft. Connect it back to your Five Whys.','l2-w5'),
+    '4':sign('The Problem Statement Gate. Press up to place your fragments into Clarity, Consequence, Cause and Confirmation.'),
+    'Q':frag('consequence'), 'U':frag('cause'), 'z':frag('solution'),
+    'G':door('Problem Statement Gate',{stmt:'4cs'},{flag:'aligned',lock:'Press up to build the statement.',openMsg:'Four Cs, no solution. The statement points at the problem and leaves the solution open.'}),
+    'V':foe('vague',{drops:{frag:'clarity'}}), 'Y':foe('vague',{drops:{frag:'evidence'}}), 'W':foe('vague',{drops:{frag:'vague'}}), 'K':foe('vague'),
+    'c':npc('Policy officer',{flags:['aligned']},'Policy, ops and tech keep arguing about what we are even solving.','Now we are all pointed at the same problem.'),
+    'd':npc('Engineer',{flags:['aligned']},'Someone already asked me to build a shared form. Is that the problem?','We will hold off building until the problem is agreed.')
   },
   outro:{ title:'Clarity Citadel cleared',
-    lines:['Clarity lit the way: who is affected, and how badly.',
-      'Consequence: trust erodes while a problem waits. Cause sat at the root, at the bottom of the shaft.',
-      'Confirmation came from evidence: 68% abandoned, 204,000 of 300,000 incomplete.',
-      'The gate refused the solution. A problem statement leaves the solution open.'],
+    lines:['You sorted each fragment yourself: who and how badly, what happens if unsolved, why it exists, and the evidence.',
+      '"Users seem unhappy" fit no C. "Build a shared form" was a solution. Both stayed out.',
+      'The team members changed when the statement was done: one problem, everyone pointed at it.'],
     turn:'Draft a problem statement for your game using the 4Cs.' }
 },
 { id:'l4', n:4, name:'Metrics Mesa', lesson:'Metrics', accent:COL.orange, w:124, h:26,
-  goal:'Forge a SMART metric: find S, M, A, R and T, then pass the SMART Gate.',
-  hud:[{id:'S',label:'S'},{id:'M',label:'M'},{id:'A',label:'A'},{id:'R',label:'R'},{id:'T',label:'T'}],
+  relic:{ id:'outcome-metric', name:'Outcome metric' },
+  goal:'Choose what your HUD measures, collect metric fragments, then build a SMART metric at the gate.',
+  statements:{ smart:{ title:'SMART metric', wb:'l4-m',
+    slots:[{key:'S',label:'Specific'},{key:'M',label:'Measurable'},{key:'A',label:'Achievable'},{key:'R',label:'Relevant'},{key:'T',label:'Time-bound'}] } },
+  frags:{
+    S:fr('Click-through rate on the sign-up page','S','It names a precise outcome, not a vague direction.'),
+    M:fr('from 20% to 25%','M','It is a concrete data point, not a feeling.'),
+    A:fr('a lift the team has delivered before','A','It is ambitious but grounded in real capacity.'),
+    R:fr('it rises when more people find the service they need','R','It moves when the problem is being solved.',{move:3}),
+    T:fr('by end of Q3','T','It anchors the metric to a timeframe.',{hiddenUntil:'clock'}),
+    vagueM:fr('Make the website better',null,'Not SMART: no number, no date, no precise target.'),
+    views:fr('1 million page views!',null,'A vanity metric: it goes up whether or not the problem is being solved.'),
+    likes:fr('Likes are up 300%',null,'A vanity metric: it moves with attention, not with the outcome.')
+  },
   build(b){
     b.frame();
-    b.at(2,24,'P').at(4,24,'1').at(7,24,'h').str(8,21,'o o o').at(10,24,'2').at(12,24,'B');
+    b.at(1,24,'1').at(2,24,'P').at(3,24,'9').at(4,24,'p').at(6,24,'q').at(8,24,'r').col(10,0,19,'#').col(10,20,24,'Y');
+    b.at(11,24,'h').str(11,21,'o o').at(12,24,'2').at(15,24,'B');
     b.row(13,15,22,'=').box(17,21,23,24,'#').box(18,22,22,24,' ').col(17,22,24,'V').at(20,24,'S').str(18,19,'o o o');
     b.at(26,24,'3').row(28,31,22,'=').at(29,21,'M').row(34,37,22,'=').at(35,21,'v').at(32,24,'W');
-    b.at(40,24,'i').at(43,24,'4');
-    b.box(46,22,52,24,'#').box(53,19,58,24,'#').box(59,16,63,24,'#').at(61,14,'A').at(55,18,'W').str(47,20,'o o o');
+    b.at(40,24,'i').at(43,24,'4').at(44,24,'c');
+    b.box(46,22,52,24,'#').box(53,19,58,24,'#').box(59,16,63,24,'#').at(61,14,'A').at(55,18,'J').str(47,20,'o o o');
     b.at(67,24,'j').at(70,24,'5');
     b.row(73,83,24,'^').row(74,76,22,'=').row(80,82,22,'=').at(78,21,'R');
-    b.at(86,24,'k').at(88,24,'6').at(90,24,'K').at(93,24,'W');
+    b.at(86,24,'k').at(88,24,'6').at(90,24,'K').at(93,24,'I');
     b.row(95,98,22,'=').row(101,104,19,'=').at(102,18,'T');
-    b.at(107,24,'7').col(110,0,19,'#').col(110,20,24,'G');
+    b.at(105,24,'d').at(107,24,'7').col(110,0,19,'#').col(110,20,24,'G');
     b.at(113,24,'8').str(112,21,'o o o').at(119,24,'X');
   },
   legend:{
-    '1':sign('Metrics Mesa. Forge a SMART metric by finding S, M, A, R and T. The checkpoints are a chain of indicators, from leading to lagging.'),
-    '2':sign('Specific: target a precise outcome, not a vague direction. Hit the bullseye with a question to open the vault.'),
-    '3':sign('Measurable: a concrete data point, not a feeling.'),
+    '1':sign('Metrics Mesa. Forge a SMART metric from fragments. The checkpoints are a chain of indicators, from leading to lagging.'),
+    '9':sign('First, choose what your HUD will measure in this town. Stand at a post and press up. You cannot change it later.'),
+    '2':sign('Specific: target a precise outcome. Hit the bullseye with a question to open the vault.'),
+    '3':sign('Measurable: a concrete data point, not a feeling. Vanity Metrics drop shiny numbers too.'),
     '4':sign('Achievable: ambitious but grounded in real capacity. A hard climb, but a doable one.'),
-    '5':sign('Relevant: a good metric moves when the problem is being solved. Catch the R while it moves.'),
-    '6':sign('Time-bound: anchored to a specific timeframe. Pull the lever, then reach the T before time runs out.'),
-    '7':sign('IDG\'s SMART example: "Improve click-through rate from 20% to 25% by end of Q3", not "make the website better".'),
+    '5':sign('Relevant: a good metric moves when the problem is being solved. Catch the fragment while it moves.'),
+    '6':sign('Time-bound: pull the lever, then reach the fragment before time runs out.'),
+    '7':sign('IDG\'s SMART example: "Improve click-through rate from 20% to 25% by end of Q3", not "make the website better".','l4-m'),
     '8':sign('Value-cost ratio: units of value per dollar. IDG\'s example: 100,000 messages ÷ $10,000 = 10 messages per dollar. Your run gets a ratio too.'),
     'h':cp('ONBOARDED','Indicator 1 · ONBOARDED: teachers onboarded daily. Leading: early feedback, easy to measure.'),
     'i':cp('ADOPTED','Indicator 2 · ADOPTED: used a specific feature.'),
     'j':cp('ENGAGED','Indicator 3 · ENGAGED: crafted a message in 30 minutes.'),
     'k':cp('APPROVED','Indicator 4 · APPROVED: campaign approved in 2 days. Closer to the lagging end.'),
-    'S':item('S','Specific',COL.orange,'S','S · Specific: a precise outcome, not a vague direction.'),
-    'M':item('M','Measurable',COL.orange,'M','M · Measurable: a concrete data point, not a feeling.'),
-    'A':item('A','Achievable',COL.orange,'A','A · Achievable: ambitious but grounded in real capacity.'),
-    'R':item('R','Relevant',COL.orange,'R','R · Relevant: it moves when the problem is being solved.',{move:3}),
-    'T':item('T','Time-bound',COL.orange,'T','T · Time-bound: anchored to a specific timeframe. You beat the deadline.',{hiddenUntil:'clock'}),
-    'v':decoy('vague','Make the website better','You picked up a metric: "Make the website better". It feels good.'),
+    'S':frag('S'), 'M':frag('M'), 'A':frag('A'), 'R':frag('R'), 'T':frag('T'), 'v':frag('vagueM'),
+    'p':lever('m-vanity','Page views','measure',{measure:'vanity',msg:'You chose page views. It will go up whatever happens. You are flying blind.'}),
+    'q':lever('m-leading','Teachers onboarded daily','measure',{measure:'leading',msg:'You chose teachers onboarded daily: a leading indicator. You get early feedback as you go.'}),
+    'r':lever('m-lagging','Time saved per teacher','measure',{measure:'lagging',msg:'You chose time saved per teacher: lagging. Closest to the outcome, but you only see it at the end.'}),
     'B':lever('target','Bullseye','flag',{shoot:true,flag:'target',msg:'Bullseye. Specific means a precise target. The vault opens.'}),
-    'K':lever('clock','Start the clock','timer',{flag:'clock',secs:9,msg:'Clock started: 9 seconds to reach the T.'}),
+    'K':lever('clock','Start the clock','timer',{flag:'clock',secs:9,msg:'Clock started: 9 seconds to reach the fragment.'}),
+    'Y':door('Measure gate',{flags:['measured']},{auto:true,lock:'Choose a measure first.'}),
     'V':door('Vault',{flags:['target']},{auto:true,lock:'Sealed. Hit the bullseye with a question to open it.'}),
-    'G':door('SMART Gate',{items:['S','M','A','R','T']},{rejectDecoy:true,
-      decoyMsg:'"Make the website better" is not SMART: no number, no date. You drop it.',
-      lock:'The SMART Gate needs S, M, A, R and T.',
-      openMsg:'A SMART metric. Now you will know whether you are making progress.'}),
-    'W':foe('vanity')
+    'G':door('SMART Gate',{stmt:'smart'},{flag:'smart',wbShow:'l4-m',lock:'Press up to build the SMART metric.',openMsg:'A SMART metric. Now you will know whether you are making progress.'}),
+    'W':foe('vanity',{drops:{frag:'views'}}), 'I':foe('vanity',{drops:{frag:'likes'}}), 'J':foe('vanity'),
+    'c':npc('Teacher',{flags:['smart']},'Does the new tool save me time? Nobody can tell me.','We will know by end of Q3, with an early signal every week.'),
+    'd':npc('Head of department',{flags:['smart']},'The vendor says page views are up. Is that good?','Now we track time saved per teacher, not page views.')
   },
   outro:{ title:'Metrics Mesa cleared',
-    lines:['SMART: Specific, Measurable, Achievable, Relevant, Time-bound. The vague metric did not get through.',
-      'The checkpoints were a chain: Onboarded and Adopted gave early feedback. Outcome, the lagging one, sits at the end.',
-      'VCR'],
+    lines:['SMART: you placed Specific, Measurable, Achievable, Relevant and Time-bound yourself. Vanity numbers stayed out.',
+      'MEASURE', 'VCR'],
     turn:'Write your metric as a SMART statement, place it on a chain of indicators, and work out a first VCR.' }
 },
-{ id:'l5', n:5, name:'Risk Ridge', lesson:'Assumptions and Risks', accent:COL.lime, w:132, h:26,
-  goal:'Test assumptions before you trust them. Bring a learning through each stage gate.',
+{ id:'l5', n:5, name:'Risk Ridge', lesson:'Assumptions and Risks', accent:COL.lime, w:132, h:26, testBudget:6, yourRisk:[41,22],
+  relic:{ id:'skateboard', name:'Skateboard' },
+  goal:'You have 6 tests. Spend them on the assumptions where being wrong hurts most. Bring a learning through each stage gate.',
   hud:[{id:'learn1',label:'Concept'},{id:'learn2',label:'Value'},{id:'learn3',label:'Scale'}],
   build(b){
     b.frame();
-    b.at(2,24,'P').at(4,24,'1').at(8,24,'2');
+    b.at(2,24,'P').at(4,24,'1').at(6,24,'c').at(8,24,'2');
     b.row(11,12,22,'=').row(14,28,21,'#').col(29,14,20,'#').at(26,20,'3').at(24,24,'4').at(31,24,'l').str(15,23,'o o o o o');
     b.col(34,0,19,'#').col(34,20,24,'Q');
     b.at(36,24,'C').at(38,24,'5');
     b.row(40,60,24,'^').row(41,43,22,'a').row(46,48,22,'f').row(46,48,19,'a').row(51,53,22,'a').row(51,53,19,'f').row(56,58,22,'f').row(56,58,19,'a');
-    b.at(50,14,'M').at(64,24,'n').str(62,21,'o o o');
+    b.at(50,14,'M').at(64,24,'n').at(66,24,'d').str(62,21,'o o o');
     b.col(68,0,19,'#').col(68,20,24,'U');
     b.at(70,24,'C').at(72,24,'6').at(76,24,'G');
     b.row(80,82,22,'a').row(85,87,22,'f').row(80,82,19,'f').row(85,87,19,'a').row(80,82,16,'a').row(85,87,16,'f').row(82,85,13,'a').at(84,12,'p');
@@ -490,38 +563,42 @@ const LEVELS = [
     b.col(98,0,19,'#').col(98,20,24,'V');
     b.at(100,24,'C').at(102,24,'7');
     b.row(106,116,24,'^').row(107,109,22,'a').row(112,114,22,'f').row(112,114,19,'a').at(110,15,'M');
-    b.at(121,24,'8').str(119,21,'o o o').at(127,24,'X');
+    b.at(121,24,'8').at(124,24,'e').str(119,21,'o o o').at(127,24,'X');
   },
   legend:{
-    '1':sign('Risk Ridge. Dashed platforms are assumptions. Zap one with a question to test it before you put your weight on it.'),
+    '1':sign('Risk Ridge. Dashed platforms are assumptions. A question tests one, but you only have 6 tests. Spend them where being wrong would hurt.','l5-rk'),
     '2':sign('Stage 1 · Proof of concept: one segment, one use case. Two routes ahead: an A/B test that changes one thing.'),
     '3':sign('Control group: a standard letter, find a clinic yourself. 0 appointments booked. Dead end.'),
     '4':sign('Treatment group: a QR code linking to the booking flow. 24 appointments booked, and users shared the link unprompted.'),
-    '5':sign('Stage 2 · Proof of value: can it scale? Market Risk asks whether anyone will use this. Test before you step.'),
-    '6':sign('Stage 3 · Scale: reach as many users as possible. Technical Risk takes two questions. Team Risk bounces between silos.'),
+    '5':sign('Stage 2 · Proof of value: can it scale? Spikes below. A wrong guess here hurts, so this is where tests are worth spending.'),
+    '6':sign('Stage 3 · Scale. Solid ground below this tower: a wrong guess costs a short fall. Maybe save your tests.'),
     '7':sign('Stage 4 · Maturity: get better over time. A proof of concept does not need to be scalable. It needs to be testable.'),
     '8':sign('Start small and scale what worked: Amazon started with books, Facebook with one university, Grab with taxis only.'),
     'l':item('learn1','Proof of concept',COL.lime,'1','Learning: one variable changed, 0 bookings against 24. The cheapest test validated the approach.'),
     'n':item('learn2','Proof of value',COL.lime,'2','Learning: the tested assumptions held. The approach has value.'),
     'p':item('learn3','Scale',COL.lime,'3','Learning: you scaled on assumptions you had tested.'),
-    'Q':door('Stage gate',{items:['learn1']},{lock:'Stage gate. Bring the learning from this stage.'}),
-    'U':door('Stage gate',{items:['learn2']},{lock:'Stage gate. Bring the learning from this stage.'}),
-    'V':door('Stage gate',{items:['learn3']},{lock:'Stage gate. Bring the learning from this stage.'}),
-    'M':foe('market'), 'G':foe('tech'), 'S':foe('team')
+    'Q':door('Stage gate',{items:['learn1']},{flag:'stage1',lock:'Stage gate. Bring the learning from this stage.'}),
+    'U':door('Stage gate',{items:['learn2']},{flag:'stage2',lock:'Stage gate. Bring the learning from this stage.'}),
+    'V':door('Stage gate',{items:['learn3']},{flag:'stage3',lock:'Stage gate. Bring the learning from this stage.'}),
+    'M':foe('market'), 'G':foe('tech'), 'S':foe('team'),
+    'c':npc('Resident',{items:['learn1']},'I got a letter. Finding a clinic myself is such a hassle.','The QR code took me straight to booking.'),
+    'd':npc('Clinic nurse',{items:['learn2']},'Will people really book this way, or is it a fad?','Bookings keep coming, and people share the link.'),
+    'e':npc('Estate manager',{items:['learn3']},'Could the whole estate use this?','The whole block booked. We started small and it scaled.')
   },
   outro:{ title:'Risk Ridge cleared',
     lines:['Three risks: market, technical and team. You questioned all three.',
-      'You tested assumptions before trusting them: the cheapest way to find out.',
+      'TESTS',
       'Four stages: proof of concept, proof of value, scale, maturity. Each one taught you something before the next.'],
     turn:'Name the key risk that could stop your game, and the simplest experiment to find out.' }
 },
 { id:'l6', n:6, name:'Experience Bay', lesson:'A Good Customer Experience', accent:COL.amber, w:112, h:34,
-  goal:'Raise the experience to 7 stars to open Worth Building.',
-  starTiers:{1:'1 star: you knock. No one answers.',5:'5 stars: door opened, let in. The baseline, and not enough.',7:'7 stars: the host knows you surf, and leaves a board and local restaurant tips.',11:'11 stars: an absurd spectacle. Not the goal: the prompt.'},
+  relic:{ id:'worth', name:'Worth-building map' },
+  goal:'Raise the experience to 7 stars to open Worth Building. Solving named frustrations helps the drivers here.',
+  starTiers:{1:['1 star: you knock. No one answers.','l6-1'],5:['5 stars: door opened, let in. The baseline, and not enough.','l6-5'],7:['7 stars: the host knows you surf, and leaves a board and local restaurant tips.','l6-7'],11:['11 stars: an absurd spectacle. Not the goal: the prompt.','l6-11']},
   build(b){
     b.frame();
     b.at(2,32,'P').at(4,32,'1').at(9,32,'*').box(13,30,15,32,'#').at(14,29,'*').at(19,31,'*').row(23,26,30,'=').at(24,29,'*').at(30,32,'*');
-    b.at(33,32,'2').at(38,32,'F').str(40,29,'o o').box(44,30,52,32,'#').at(48,29,'R').at(57,32,'L').at(62,32,'3').at(66,32,'U').at(70,32,'C');
+    b.at(33,32,'2').at(35,32,'c').at(38,32,'F').str(40,29,'o o').at(42,32,'d').box(44,30,52,32,'#').at(48,29,'R').at(55,32,'e').at(57,32,'L').at(62,32,'3').at(64,32,'g').at(66,32,'U').at(70,32,'C');
     b.at(72,32,'4');
     b.row(75,78,30,'=').row(80,83,27,'=').row(75,78,24,'=').row(80,83,21,'=').row(75,78,18,'=').at(76,16,'*');
     b.row(80,83,15,'=').row(75,78,12,'=').row(80,83,9,'=').row(75,78,6,'=').at(77,4,'*').at(75,5,'5');
@@ -531,28 +608,33 @@ const LEVELS = [
     '1':sign('Experience Bay. Collect stars to raise the experience. Worth Building opens at 7. No tutorial here: the product should think for the user.'),
     '2':sign('ParkingSG solved specific frustrations: it auto-calculates fees, extends sessions remotely and refunds partial sessions. Stun a Frustration to solve it.'),
     '3':sign('Redeem.sg served three users: organisers, consumers and merchants. It got the essentials right first.'),
-    '4':sign('The 11-star tower. Optional. It gets absurd near the top.'),
+    '4':sign('The 11-star tower. Optional. It gets absurd near the top.','l6-11'),
     '5':sign('11 stars: an absurd spectacle, far beyond anything realistic. Not the goal. It is the prompt.'),
-    '6':sign('Worth Building. Somewhere between 5 and 11 stars lies an experience worth building. When citizens cannot go elsewhere, the bar is higher.'),
-    'F':foe('frustration',{name:'Mental maths',lines:['How much do I owe?!'],drops:'star'}),
-    'R':foe('frustration',{name:'Rushing back',lines:['Run! The session ends soon!'],drops:'star'}),
-    'L':foe('frustration',{name:'Leave-early penalty',lines:['Left early? Pay for it all.'],drops:'star'}),
-    'U':foe('frustration',{name:'Lengthy tutorial',lines:['Page 1 of 47…'],drops:'star'}),
-    'W':door('Worth Building',{stars:7},{lock:'Worth Building needs 7 stars. 5 is only the baseline.',openMsg:'7 stars: above the baseline and still realistic. Worth building.'})
+    '6':sign('Worth Building. Somewhere between 5 and 11 stars lies an experience worth building. When citizens cannot go elsewhere, the bar is higher.','l6-r'),
+    'F':foe('frustration',{name:'Mental maths',lines:['How much do I owe?!'],drops:'star',flag:'solved-maths'}),
+    'R':foe('frustration',{name:'Rushing back',lines:['Run! The session ends soon!'],drops:'star',flag:'solved-rush'}),
+    'L':foe('frustration',{name:'Leave-early penalty',lines:['Left early? Pay for it all.'],drops:'star',flag:'solved-early'}),
+    'U':foe('frustration',{name:'Lengthy tutorial',lines:['Page 1 of 47…'],drops:'star',flag:'solved-tutorial'}),
+    'W':door('Worth Building',{stars:7},{lock:'Worth Building needs 7 stars. 5 is only the baseline.',openMsg:'7 stars: above the baseline and still realistic. Worth building.'}),
+    'c':npc('Driver',{flags:['solved-maths']},'I never know how much I owe until it is too late.','It works out the fee for me now.'),
+    'd':npc('Delivery rider',{flags:['solved-rush']},'I have to run back to the car every hour.','I extend the session from my phone.'),
+    'e':npc('Shopper',{flags:['solved-early']},'I left early and still paid for the whole session.','Partial sessions get refunded now.'),
+    'g':npc('First-timer',{flags:['solved-tutorial']},'Do I really need to read 47 pages to park?','No tutorial needed. It just made sense.')
   },
   outro:{ title:'Experience Bay cleared',
     lines:['Stars 1 to 5 were the baseline. Solving named frustrations took you past it.',
-      'The gate opened at 7: ambitious and achievable.',
+      'Each driver changed only when you solved their specific frustration.',
       'Stars 10 and 11 were absurd on purpose. They push your thinking past good enough.'],
     turn:'Map your game from 1 star to 11, then decide what you can realistically deliver.' }
 },
 { id:'l7', n:7, name:'Shift City', lesson:'Key Takeaways', accent:COL.pink, w:150, h:26, arenaX:96,
-  goal:'Pass three shift gates, then ask the Big Bang five questions.',
+  relic:{ id:'toolkit', name:'The whole toolkit' },
+  goal:'Pass three shift gates with what you brought from other towns, then ask the Big Bang five questions.',
   hud:[{id:'problem',label:'Problem',color:COL.cyan},{id:'outcome',label:'Outcome',color:COL.lime},{id:'skateboard',label:'Skateboard',color:COL.pink}],
   exitNeeds:{flags:['bossDown']},
   build(b){
     b.frame().box(1,23,148,24,'#');
-    b.at(2,22,'P').at(4,22,'1').at(8,22,'2');
+    b.at(2,22,'P').at(4,22,'1').at(6,22,'c').at(8,22,'2');
     b.row(11,14,20,'=').at(12,18,'s');
     b.box(18,23,21,24,' ').at(19,24,'p').at(24,22,'A');
     b.col(28,0,18,'#').col(28,19,22,'H');
@@ -560,16 +642,16 @@ const LEVELS = [
     b.row(38,41,20,'=').at(39,18,'w');
     b.row(46,49,20,'=').row(51,54,17,'=').row(56,59,14,'=').at(57,12,'u').at(48,15,'Y').at(53,10,'Y');
     b.col(62,0,18,'#').col(62,19,22,'I');
-    b.at(64,22,'C').at(66,22,'4').row(70,73,20,'=').at(71,18,'k').at(78,22,'b').at(84,22,'A');
+    b.at(64,22,'C').at(66,22,'4').at(68,22,'d').row(70,73,20,'=').at(71,18,'k').at(78,22,'b').at(84,22,'A');
     b.col(90,0,18,'#').col(90,19,22,'J');
-    b.at(92,22,'C').at(94,22,'5').row(102,106,20,'=').row(112,116,17,'=').row(122,126,20,'=');
+    b.at(92,22,'C').at(94,22,'5').at(97,22,'e').row(102,106,20,'=').row(112,116,17,'=').row(122,126,20,'=');
     b.at(138,18,'Z').at(144,22,'X');
   },
   legend:{
-    '1':sign('Shift City. Three gates, three shifts, then the Big Bang.'),
-    '2':sign('Shift 1 · From solutions to problems. Leave the technology on the shelf. Start with what is actually broken.'),
-    '3':sign('Shift 2 · From outputs to outcomes. Coins count what you shipped. The gate wants a change in people\'s lives.'),
-    '4':sign('Shift 3 · From big bang delivery to staged delivery. Build a skateboard before a car.'),
+    '1':sign('Shift City. Three gates, three shifts. Each gate also wants something you earned in another town.'),
+    '2':sign('Shift 1 · From solutions to problems. Leave the technology on the shelf. Start with what is actually broken.','l7-1'),
+    '3':sign('Shift 2 · From outputs to outcomes. Coins count what you shipped. The gate wants a change in people\'s lives.','l7-2'),
+    '4':sign('Shift 3 · From big bang delivery to staged delivery. Build a skateboard before a car.','l7-3'),
     '5':sign('The Big Bang: build everything first, launch once, hope. Hit it with five questions.'),
     's':decoy('tech','Reach for technology first','You grabbed "Reach for technology first". Shiny.'),
     'p':item('problem','Problem',COL.cyan,'!','Problem: start with what is actually broken.'),
@@ -577,14 +659,17 @@ const LEVELS = [
     'u':item('outcome','Outcome',COL.lime,'+','Outcome: more citizens completing transactions.'),
     'k':decoy('car','Car kit (0% built)','You grabbed a car kit. Nothing works until every part is built.'),
     'b':item('skateboard','Skateboard',COL.pink,'S','Skateboard! Usable today, and you move faster. That is staged delivery.',{effect:'speed'}),
-    'H':door('Shift gate 1',{items:['problem']},{rejectDecoy:true,decoyMsg:'The gate turns away the technology. Start with the problem. You drop it.',lock:'Shift gate 1 wants the problem, not a solution.'}),
-    'I':door('Shift gate 2',{items:['outcome']},{rejectDecoy:true,decoyMsg:'The gate turns away the website with five buttons. That is an output. You drop it.',lock:'Shift gate 2 wants an outcome: a change for people.'}),
-    'J':door('Shift gate 3',{items:['skateboard']},{rejectDecoy:true,decoyMsg:'The car kit is 0% built, and nothing works until it is all done. You leave it.',lock:'Shift gate 3 wants something usable today.'}),
-    'A':foe('solutioneer'), 'Y':foe('drone'), 'Z':{t:'boss'}
+    'H':door('Shift gate 1',{items:['problem'],relics:['problem']},{flag:'shift1',rejectDecoy:true,wbShow:'l1-ps',decoyMsg:'The gate turns away the technology. Start with the problem. You drop it.',lock:'Shift gate 1 wants the problem from this town and your Problem statement from Problem Village.',openMsg:'Your problem statement from Problem Village and the problem here, together. The gate opens.'}),
+    'I':door('Shift gate 2',{items:['outcome'],relics:['outcome-metric']},{flag:'shift2',rejectDecoy:true,wbShow:'l4-m',decoyMsg:'The gate turns away the website with five buttons. That is an output. You drop it.',lock:'Shift gate 2 wants the outcome from this town and your Outcome metric from Metrics Mesa.',openMsg:'An outcome, and a metric that tells you it happened. The gate opens.'}),
+    'J':door('Shift gate 3',{items:['skateboard'],relics:['skateboard']},{flag:'shift3',rejectDecoy:true,wbShow:'l5-ex',decoyMsg:'The car kit is 0% built, and nothing works until it is all done. You leave it.',lock:'Shift gate 3 wants something usable today, and what you learned staging delivery on Risk Ridge.',openMsg:'A skateboard today, a car later. The gate opens.'}),
+    'A':foe('solutioneer'), 'Y':foe('drone'), 'Z':{t:'boss'},
+    'c':npc('Citizen',{flags:['shift2']},'The site has five new buttons. I still can\'t finish my application.','I finished my application online, first try.'),
+    'd':npc('Small business owner',{flags:['shift3']},'They promised everything in one big launch, two years from now.','There is a simple version I can use today.'),
+    'e':npc('Agency director',{flags:['bossDown']},'Is the big launch still on?','No big bang. It gets better every month, and we measure what changes.')
   },
   outro:{ title:'Shift City cleared',
     lines:['From solutions to problems, outputs to outcomes, big bang to staged delivery.',
-      'Your toolkit: Five Whys, 4Cs, SMART + VCR, staged delivery, and the 11-star framework.',
+      'Each gate needed something from another town: the shifts only work with the whole toolkit.',
       'Product thinking becomes real when you apply it to one initiative. Yours is this game.'],
     turn:'Apply the toolkit to your own game: problem, metric, and the biggest risk with where you start small.' }
 }
@@ -596,19 +681,22 @@ const TOWNS = [
 ];
 const OW = { w:46, h:30, start:{x:3,y:3},
   gates:[
-    { needs:'l1', cells:[[15,5],[15,6]] },
-    { needs:'l2', cells:[[30,9],[30,10]] },
-    { needs:'l3', cells:[[38,14],[39,14]] },
-    { needs:'l4', cells:[[30,21],[30,22]] },
-    { needs:'l5', cells:[[15,17],[15,18]] },
-    { needs:'l6', cells:[[7,22],[8,22]] }
+    { needs:['l1','l2'], to:'l3', cells:[[30,9],[30,10]] },
+    { needs:['l3'], to:'l4', cells:[[38,14],[39,14]] },
+    { needs:['l4','l5'], any:true, to:null, cells:[[30,21],[30,22]] },
+    { needs:['l1','l6'], to:'l5', cells:[[15,17],[15,18]] },
+    { needs:['l3','l4','l5','l6'], to:'l7', cells:[[7,22],[8,22]] }
   ],
+  open:[[15,5],[15,6],[7,14],[8,14]],
+  npcs:[{id:'guide',x:5,y:5},{id:'player',x:4,y:11},{id:'applicant',x:20,y:9},{id:'driver',x:10,y:20},{id:'officer',x:27,y:12},{id:'resident',x:26,y:24},{id:'teacher',x:35,y:25}],
   paths:[
     [[3,3],[9,3],[9,8]], [[9,8],[13,8],[13,6],[14,6]], [[16,6],[22,6],[22,4]], [[22,4],[26,4],[26,10],[29,10]],
     [[31,10],[38,10],[38,6]], [[38,10],[38,13]], [[38,15],[38,22],[39,22]], [[38,22],[31,22]],
-    [[29,22],[22,22],[22,21]], [[22,21],[18,21],[18,18],[16,18]], [[14,18],[6,18]], [[7,18],[7,21]], [[7,23],[7,26],[10,26]]
+    [[29,22],[22,22],[22,21]], [[22,21],[18,21],[18,18],[16,18]], [[14,18],[6,18]], [[7,18],[7,21]], [[7,23],[7,26],[10,26]],
+    [[9,8],[7,8],[7,13]], [[7,15],[7,18]]
   ]
 };
+function gateIsOpen(gt, cleared){ return gt.any ? gt.needs.some(n => cleared[n]) : gt.needs.every(n => cleared[n]); }
 
 function buildOverworld(){
   const { w, h } = OW; const g = [];
@@ -618,6 +706,7 @@ function buildOverworld(){
   for (let y=1;y<h-1;y++){ g[y][15]='^'; g[y][30]='^'; }
   for (let x=1;x<w-1;x++) g[14][x]='~';
   for (let x=1;x<15;x++) g[22][x]='^';
+  for (const [x,y] of OW.open) g[y][x] = ':';
   for (const pl of OW.paths){
     for (let i=0;i<pl.length-1;i++){
       const [x1,y1]=pl[i], [x2,y2]=pl[i+1];
@@ -625,6 +714,7 @@ function buildOverworld(){
       while (true){ if (g[y][x]==='.') g[y][x]=':'; if (x===x2 && y===y2) break; x+=sx; y+=sy; }
     }
   }
+  for (const [x,y] of [[7,14],[8,14]]) g[y][x] = '=';
   OW.gates.forEach((gt,i) => gt.cells.forEach(([x,y]) => { g[y][x] = String(i); }));
   const near = (x,y,px,py,r) => Math.abs(x-px)<=r && Math.abs(y-py)<=r;
   let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
@@ -632,9 +722,9 @@ function buildOverworld(){
     const r = rnd();
     if (g[y][x] !== '.') continue;
     let ok = true;
-    for (let dy=-1;dy<=1 && ok;dy++) for (let dx=-1;dx<=1;dx++){ const c=g[y+dy]&&g[y+dy][x+dx]; if (c===':' || (c>='0'&&c<='9')) { ok=false; break; } }
+    for (let dy=-1;dy<=1 && ok;dy++) for (let dx=-1;dx<=1;dx++){ const c=g[y+dy]&&g[y+dy][x+dx]; if (c===':' || c==='=' || (c>='0'&&c<='9')) { ok=false; break; } }
     if (!ok) continue;
-    if (TOWNS.some(t => near(x,y,t.x,t.y,2)) || near(x,y,OW.start.x,OW.start.y,2)) continue;
+    if (TOWNS.some(t => near(x,y,t.x,t.y,2)) || OW.npcs.some(n => near(x,y,n.x,n.y,1)) || near(x,y,OW.start.x,OW.start.y,2)) continue;
     if (r < 0.16) g[y][x] = 'T';
     else if (r < 0.2) g[y][x] = ',';
   }
@@ -646,7 +736,8 @@ function parseLevel(def){
   const b = makeBuilder(def.w, def.h);
   def.build(b);
   const g = b.g, W = def.w, H = def.h;
-  const L = { w:W, h:H, grid:g, start:null, exit:null, coins:[], items:[], enemies:[], signs:[], levers:[], doors:[], checkpoints:[], stars:[], boss:null, errors:[] };
+  const L = { w:W, h:H, grid:g, start:null, exit:null, coins:[], items:[], enemies:[], signs:[], levers:[], doors:[], checkpoints:[], stars:[], npcs:[], boss:null, errors:[] };
+  const fragSpec = ref => { const f = def.frags && def.frags[ref]; if (!f){ L.errors.push(`missing fragment ${ref}`); return null; } return Object.assign({ t:'frag', id:ref }, f); };
   for (let y=0;y<H;y++) for (let x=0;x<W;x++){
     const ch = g[y][x];
     if (GLOBAL_TILES.has(ch)) continue;
@@ -666,15 +757,21 @@ function parseLevel(def){
         stack.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
       }
       const xs=cells.map(c=>c[0]), ys=cells.map(c=>c[1]);
+      if (spec.needs && spec.needs.stmt && !(def.statements && def.statements[spec.needs.stmt])) L.errors.push(`missing statement ${spec.needs.stmt}`);
       L.doors.push({ ch, spec, cells, x1:Math.min(...xs), x2:Math.max(...xs), y1:Math.min(...ys), y2:Math.max(...ys), open:false });
       continue;
     }
     g[y][x]=' ';
     if (spec.t==='item' || spec.t==='decoy') L.items.push({x,y,spec});
-    else if (spec.t==='enemy') L.enemies.push({x,y,spec});
+    else if (spec.t==='frag'){ const s = fragSpec(spec.ref); if (s) L.items.push({x,y,spec:s}); }
+    else if (spec.t==='enemy'){
+      if (spec.drops && spec.drops.frag) fragSpec(spec.drops.frag);
+      L.enemies.push({x,y,spec});
+    }
     else if (spec.t==='sign') L.signs.push({x,y,spec});
     else if (spec.t==='lever') L.levers.push({x,y,spec});
     else if (spec.t==='checkpoint') L.checkpoints.push({x,y,spec});
+    else if (spec.t==='npc') L.npcs.push({x,y,spec});
     else if (spec.t==='boss') L.boss={x,y,spec};
     else L.errors.push(`unknown legend type ${spec.t}`);
   }
@@ -707,7 +804,7 @@ function hexA(hex,a){ const n=parseInt(hex.slice(1),16); return `rgba(${n>>16&25
 
 // ---------- save ----------
 const SAVE_KEY = 'ptg-save-v1';
-function freshSave(){ return { cleared:{}, best:{}, seen:{}, wb:{}, map:null, muted:false, started:false }; }
+function freshSave(){ return { cleared:{}, best:{}, seen:{}, wb:{}, relics:{}, map:null, muted:false, started:false }; }
 let save = freshSave();
 function loadSave(){ try { const raw = localStorage.getItem(SAVE_KEY); if (raw){ const s = JSON.parse(raw); if (s && typeof s==='object') return s; } } catch(e){} return null; }
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
@@ -841,13 +938,17 @@ function startLevel(id){
     signs:L.signs, levers:L.levers.map(l => Object.assign({}, l, { used:false })), doors:L.doors,
     cps:L.checkpoints.map(c => Object.assign({}, c, { on:false })),
     respawn:{ x:p.x, y:p.y }, cam:{ x:0, y:0 }, dark:!!def.dark, darkA:def.dark?1:0, crumble:new Map(), comps:[], compAt:new Map(),
-    shake:0, boss:null, done:false, firstSlimeStun:false, sky:makeSky(def) };
+    shake:0, boss:null, done:false, firstSlimeStun:false, sky:makeSky(def),
+    frags:[], slots:{}, misplaced:0, wrong:0, tests:def.testBudget || Infinity, testsUsed:0, measure:null,
+    npcs:L.npcs.map(n => Object.assign({}, n, { helped:false, t:Math.random()*6 })), helped:0 };
+  for (const k in (def.statements || {})) lv.slots[k] = {};
   for (let y=0;y<L.h;y++) for (let x=0;x<L.w;x++){
     const ch = L.grid[y][x];
     if ((ch==='a' || ch==='f') && !lv.compAt.has(y*L.w+x)){
       const comp = { real:ch==='a', tested:false, reveal:0, cells:[] };
       let xx = x; while (xx < L.w && L.grid[y][xx]===ch){ comp.cells.push([xx,y]); lv.compAt.set(y*L.w+xx, comp); xx++; }
       comp.cx = (x + xx) / 2 * T; comp.cy = y*T + 4;
+      if (def.yourRisk && def.yourRisk[0]===x && def.yourRisk[1]===y) comp.yours = true;
       lv.comps.push(comp);
     }
   }
@@ -923,6 +1024,7 @@ function updateLevel(dt){
   lv.time += dt;
   const p = lv.p;
   updatePlayer(dt);
+  if (lv.measure==='vanity' && Math.floor(lv.time*3) !== Math.floor((lv.time-dt)*3)) hudDirty = true;
   // timed flags
   for (const f of Object.keys(lv.timed)){
     const before = Math.ceil(lv.timed[f]);
@@ -970,8 +1072,23 @@ function updateLevel(dt){
   for (const it of lv.items){
     if (it.got) continue;
     if (it.spec.hiddenUntil && !lv.flags.has(it.spec.hiddenUntil)) continue;
+    if (it.vy !== undefined && it.vy !== 0){
+      it.vy = Math.min(it.vy + 600*dt, 220); it.py += it.vy*dt;
+      const ty = Math.floor((it.py+7)/T);
+      if (it.vy > 0 && supportAt(Math.floor(it.px/T), ty)){ it.py = ty*T - 8; it.vy = 0; }
+      if (it.py > lv.L.h*T){ it.py = lv.L.h*T - 3*T; it.vy = 0; }
+    }
     const ip = itemPos(it);
     if (Math.abs(ip.x - pc.x) < 12 && Math.abs(ip.y - pc.y) < 16) collect(it);
+  }
+  // people
+  for (const n of lv.npcs){
+    n.t += dt;
+    if (!n.helped && meets(n.spec.need)){
+      n.helped = true; lv.helped++; hudDirty = true;
+      toast(`${n.spec.name}: “${n.spec.after}”`, 'Outcome', COL.lime, 5.5); sfx('check');
+      burst(n.x*T+8, n.y*T, COL.lime, 14, 90);
+    }
   }
   // checkpoints
   for (const c of lv.cps){
@@ -984,6 +1101,8 @@ function updateLevel(dt){
     }
   }
   // doors
+  signNow = null;
+  const UP = coarse ? '▲' : '↑', DOWN = coarse ? '▼' : '↓';
   for (const d of lv.doors){
     if (d.open) continue;
     d.msgT = Math.max(0, (d.msgT||0) - dt);
@@ -991,19 +1110,42 @@ function updateLevel(dt){
     if (s.auto){ if (meets(s.needs)) openDoor(d); continue; }
     const r = { x:d.x1*T-3, y:d.y1*T-3, w:(d.x2-d.x1+1)*T+6, h:(d.y2-d.y1+1)*T+6 };
     if (!overlap(p, r)) continue;
+    if (s.choice){
+      const onTop = p.onGround && p.groundTy === d.y1 && p.x + p.w > d.x1*T + 2 && p.x < (d.x2+1)*T - 2;
+      if (!onTop) continue;
+      if (d.wrong) signNow = { tag:'Ruled out', text:`“${s.choice.because}”. ${s.choice.reason}`, color:COL.danger };
+      else if (lv.got.has(s.choice.flag)) signNow = { tag:'Answer', text:`“${s.choice.because}”. You already chose an answer on this level.`, color:COL.muted };
+      else {
+        signNow = { tag:'Because…', text:`“${s.choice.because}”. Press ${DOWN} to choose this answer.`, color:COL.cyan };
+        if (pressed.down) chooseHatch(d);
+      }
+      continue;
+    }
     if (s.rejectDecoy && lv.decoys.length){ toast(s.decoyMsg, 'Rejected', COL.danger, 6); lv.decoys = []; sfx('bad'); hudDirty = true; d.msgT = 3; burst(p.x+5, p.y, COL.danger, 10, 90); }
-    if (meets(s.needs)) openDoor(d);
-    else if (d.msgT <= 0){ toast(s.lock, 'Locked', COL.amber, 3.5); sfx('locked'); d.msgT = 3.5; }
+    if (meets(s.needs)){ openDoor(d); continue; }
+    if (s.needs && s.needs.stmt){
+      const st = lv.def.statements[s.needs.stmt];
+      signNow = { tag:st.title, text:`Press ${UP} to build the ${st.title.toLowerCase()}. You are carrying ${lv.frags.length} fragment${lv.frags.length===1?'':'s'}.`, color:lv.def.accent };
+      if (pressed.up) openBuilder(d);
+      continue;
+    }
+    if (d.msgT <= 0){ toast(s.lock, 'Locked', COL.amber, 3.5); sfx('locked'); d.msgT = 3.5; }
+    if (s.wbShow) signNow = { tag:'Your game', text:yourLine(s.wbShow, true), color:COL.violet };
   }
-  // signs & levers
-  signNow = null;
+  // signs, people & levers
   for (const sg of lv.signs){
-    if (Math.abs(sg.x*T+8 - pc.x) < 12 && Math.abs(sg.y*T+8 - (p.y+p.h-8)) < 14){ signNow = { tag:'Sign', text:sg.spec.text, color:lv.def.accent }; break; }
+    if (signNow) break;
+    if (Math.abs(sg.x*T+8 - pc.x) < 12 && Math.abs(sg.y*T+8 - (p.y+p.h-8)) < 14){ signNow = { tag:'Sign', text:sg.spec.text + (sg.spec.wb ? yourLine(sg.spec.wb) : ''), color:lv.def.accent }; }
+  }
+  for (const n of lv.npcs){
+    if (signNow) break;
+    if (Math.abs(n.x*T+8 - pc.x) < 14 && Math.abs(n.y*T+8 - (p.y+p.h-8)) < 16) signNow = { tag:n.spec.name, text:`“${n.helped ? n.spec.after : n.spec.before}”`, color:n.helped ? COL.lime : COL.muted };
   }
   for (const l of lv.levers){
     if (l.spec.shoot) continue;
     if (Math.abs(l.x*T+8 - pc.x) < 11 && Math.abs(l.y*T+8 - (p.y+p.h-8)) < 14){
-      signNow = { tag:'Lever', text:`${l.spec.label}. ${coarse ? 'Press ▲' : 'Press ↑'} to pull it.`, color:COL.amber };
+      if (l.spec.effect==='measure') signNow = { tag:'Measure', text: lv.measure ? `${l.spec.label}. You already chose: ${lv.levers.find(x => x.spec.measure===lv.measure).spec.label}.` : `${l.spec.label}. Press ${UP} to make this what your HUD measures.`, color:COL.orange };
+      else signNow = { tag:'Lever', text:`${l.spec.label}. Press ${UP} to pull it.`, color:COL.amber };
       if (pressed.up) activateLever(l);
       break;
     }
@@ -1028,23 +1170,47 @@ function meets(n){
   if (n.coins && lv.coins < n.coins) return false;
   if (n.stars && lv.stars < n.stars) return false;
   if (n.flags && !n.flags.every(f => lv.flags.has(f))) return false;
+  if (n.relics && !n.relics.every(r => save.relics[r])) return false;
+  if (n.stmt && !stmtDone(n.stmt)) return false;
   return true;
+}
+function stmtDone(id){ const st = lv.def.statements[id]; return st.slots.every(s => lv.slots[id][s.key]); }
+function wbVal(key){ const v = save.wb[key]; return typeof v === 'string' ? v.trim() : ''; }
+function yourLine(key, bare){
+  const v = wbVal(key), meta = WB_META[key] || { label:key, n:'?' };
+  if (v){ const q = v.length > 160 ? v.slice(0,157) + '…' : v; return `${bare ? '' : ' '}Your game: “${q}”`; }
+  return `${bare ? '' : ' '}Your game: “${meta.label}” is still blank. Fill it in the notebook (Lesson ${meta.n}) and it shows up here.`;
+}
+function chooseHatch(d){
+  const c = d.spec.choice;
+  if (c.ok){
+    lv.got.add(c.flag); toast(`“${c.because}”. ${c.reason}`, c.flag.replace('why','Why '), COL.cyan, 5); sfx('key');
+    openDoor(d); hudDirty = true;
+  } else {
+    d.wrong = true; lv.wrong++; toast(`“${c.because}”. ${c.reason} A symptom gets loose.`, 'Wrong turn', COL.danger, 6); sfx('bad');
+    const sx = d.x1 > lv.L.w/2 ? d.x1 - 5 : d.x2 + 5;
+    const ne = spawnEnemy(clamp(sx, 2, lv.L.w-3), d.y1 - 1, { t:'enemy', sp:'slime' }); lv.enemies.push(ne);
+    burst(ne.x+8, ne.y+6, COL.cyan, 12, 90); hudDirty = true;
+  }
 }
 function openDoor(d){
   d.open = true;
+  if (d.spec.flag) lv.flags.add(d.spec.flag);
   for (const [x,y] of d.cells){ lv.L.grid[y][x] = ' '; burst(x*T+8, y*T+8, doorColors(d)[0], 3, 80); }
   sfx('door'); hudDirty = true;
   if (d.spec.openMsg) toast(d.spec.openMsg, 'Open', COL.lime, 5);
 }
 function doorColors(d){
   const n = d.spec.needs || {};
+  if (d.spec.choice) return [d.wrong ? COL.danger : COL.cyan];
+  if (n.stmt) return [COL.ink, lv.def.accent];
   if (n.items && n.items.length) return n.items.map(i => lv.itemColor[i] || lv.def.accent);
   if (n.stars) return [COL.amber];
   if (n.coins) return [COL.amber];
   return [lv.def.accent];
 }
 function itemPos(it){
-  const s = it.spec; let x = it.x*T + 8, y = it.y*T + 8;
+  const s = it.spec; let x = it.px !== undefined ? it.px : it.x*T + 8, y = it.py !== undefined ? it.py : it.y*T + 8;
   if (s.move) x += Math.sin(lv.time * 2*Math.PI / 3.2) * s.move * T;
   y += Math.sin(lv.time*3 + it.x) * 1.5;
   return { x, y };
@@ -1053,6 +1219,10 @@ function collect(it){
   it.got = true; const s = it.spec; const ip = itemPos(it);
   if (s.t==='decoy'){
     lv.decoys.push(s); toast(s.text, 'Picked up', COL.amber, 5); sfx('decoy'); burst(ip.x, ip.y, COL.amber, 12, 90);
+  } else if (s.t==='frag'){
+    lv.frags.push(s); sfx('key'); burst(ip.x, ip.y, COL.ink, 14, 100);
+    toast(`“${s.text}”. Carry it to a statement gate and decide which slot it fits, if any.`, 'Fragment', lv.def.accent, 5.5);
+    if (s.effect==='light'){ lv.dark = false; toast('The fog lifts. Now you can see who is affected and how badly.', 'Clearer', COL.cyan, 4); }
   } else {
     lv.got.add(s.id); toast(s.text, s.label, s.color, 6.5); sfx('key'); burst(ip.x, ip.y, s.color, 16, 110);
     if (s.effect==='light'){ lv.dark = false; }
@@ -1066,7 +1236,7 @@ function collect(it){
 function collectStar(s){
   lv.stars++; hudDirty = true; sfx('key'); burst(s.x, s.y, COL.amber, 14, 110);
   const tier = lv.def.starTiers && lv.def.starTiers[lv.stars];
-  if (tier) toast(tier, `${lv.stars} star${lv.stars>1?'s':''}`, COL.amber, 6);
+  if (tier) toast(tier[0] + yourLine(tier[1]), `${lv.stars} star${lv.stars>1?'s':''}`, COL.amber, 7);
   else floater(s.x, s.y-8, `★ ${lv.stars}`, COL.amber);
 }
 
@@ -1111,7 +1281,7 @@ function onLanded(p){
   for (let tx=x1; tx<=x2; tx++){
     const c = cell(tx,ty);
     if (c==='~'){ const k = ty*lv.L.w+tx; if (!lv.crumble.has(k)) lv.crumble.set(k, { t:0, gone:false, regen:0 }); }
-    else if (c==='a'){ const comp = lv.compAt.get(ty*lv.L.w+tx); if (comp && !comp.tested){ comp.tested = true; toast('You stood on an untested assumption. It held, this time.','Lucky',COL.amber,4); } }
+    else if (c==='a'){ const comp = lv.compAt.get(ty*lv.L.w+tx); if (comp && !comp.tested){ comp.tested = true; toast('You stood on an untested assumption. It held, this time.','Lucky',COL.amber,4); yourRiskNote(comp); } }
   }
 }
 function hurtPlayer(src, kind){
@@ -1139,11 +1309,19 @@ function updateShot(s, dt){
   s.life -= dt; s.t += dt; s.x += s.vx*dt; s.y += s.vy*dt;
   const cx = s.x+4, cy = s.y+4;
   if (solidAt(Math.floor(cx/T), Math.floor(cy/T))){ s.life = 0; burst(cx, cy, COL.pink, 5, 60); return; }
-  // probe assumptions
-  const band = s.vx ? { x1:s.x-2, x2:s.x+10, y1:cy-30, y2:cy+30 } : { x1:cx-30, x2:cx+30, y1:s.y-2, y2:s.y+10 };
-  for (let ty=Math.floor(band.y1/T); ty<=Math.floor(band.y2/T); ty++) for (let tx=Math.floor(band.x1/T); tx<=Math.floor(band.x2/T); tx++){
-    const comp = lv.compAt.get(ty*lv.L.w+tx);
-    if (comp && !comp.tested) testComp(comp);
+  // probe assumptions: one test per question, nearest first
+  if (!s.probed){
+    const band = s.vx ? { x1:s.x-2, x2:s.x+10, y1:cy-30, y2:cy+30 } : { x1:cx-30, x2:cx+30, y1:s.y-2, y2:s.y+10 };
+    let best = null, bd = 1e9;
+    for (let ty=Math.floor(band.y1/T); ty<=Math.floor(band.y2/T); ty++) for (let tx=Math.floor(band.x1/T); tx<=Math.floor(band.x2/T); tx++){
+      const comp = lv.compAt.get(ty*lv.L.w+tx);
+      if (comp && !comp.tested){ const dd = Math.hypot(tx*T+8-cx, ty*T+4-cy); if (dd < bd){ bd = dd; best = comp; } }
+    }
+    if (best){
+      s.probed = true;
+      if (lv.tests <= 0){ toast('No tests left. From here on you trust or you guess.', 'Out of tests', COL.danger, 3.5); sfx('locked'); }
+      else { if (lv.tests !== Infinity){ lv.tests--; lv.testsUsed++; hudDirty = true; } testComp(best); }
+    }
   }
   for (const e of lv.enemies){ if (!e.dead && !e.stunned && overlap(s, e)){ hitEnemy(e); s.life = 0; return; } }
   const b = lv.boss;
@@ -1157,6 +1335,13 @@ function testComp(comp){
   comp.tested = true;
   if (comp.real){ toast('Assumption tested: this one holds.','Tested',COL.lime,2.6); sfx('check'); burst(comp.cx, comp.cy, COL.lime, 10, 80); }
   else { comp.reveal = 1; toast('Assumption tested: this one would not have held.','Tested',COL.danger,2.8); sfx('locked'); burst(comp.cx, comp.cy, COL.danger, 10, 80); }
+  yourRiskNote(comp);
+}
+function yourRiskNote(comp){
+  if (!comp.yours) return;
+  const rk = wbVal('l5-rk'), ex = wbVal('l5-ex');
+  if (rk) toast(`This platform is your key risk: “${rk}”.${ex ? ` Your simplest experiment: “${ex}”.` : ' Your notebook has no experiment for it yet (Lesson 5).'}`, 'Your risk', COL.violet, 7);
+  else toast('This platform is meant to be your key risk, but you have not written one yet. Fill it in the notebook (Lesson 5).', 'Your risk', COL.violet, 6);
 }
 function hitEnemy(e){
   e.hp--; e.flash = 0.15;
@@ -1164,6 +1349,12 @@ function hitEnemy(e){
   e.stunned = true; e.stunT = e.wake; e.bubble = null; lv.stuns++; sfx('stun');
   burst(e.x+e.w/2, e.y+e.h/2, SPECIES[e.sp].color, 12, 100);
   markSeen(e.sp, 2);
+  if (e.spec.flag) lv.flags.add(e.spec.flag);
+  if (e.drops && e.drops.frag){
+    const f = lv.def.frags[e.drops.frag]; e.drops = null;
+    lv.items.push({ x:0, y:0, px:e.x+e.w/2, py:e.y, vy:-170, got:false, spec:Object.assign({ t:'frag', id:e.spec.drops.frag }, f) });
+    floater(e.x+e.w/2, e.y-8, 'a fragment fell out', COL.ink);
+  }
   if (e.drops==='star'){ e.drops = null; lv.starsArr.push({ x:e.x+e.w/2, y:e.y-6, got:false, ph:0, vy:-180 }); toast(`Solved: ${e.name}. A specific frustration, fixed.`,'Solved',COL.amber,3.5); }
   if (e.sp==='slime' && !lv.firstSlimeStun){ lv.firstSlimeStun = true; toast('Stunned, but it will wake up. Symptoms come back until you fix the cause.','Symptom',COL.cyan,4.5); }
 }
@@ -1180,6 +1371,10 @@ function activateLever(l){
     for (const e of lv.enemies) if (e.sp==='slime' && !e.dead){ e.dead = true; e.deadT = 0; burst(e.x+8, e.y+6, COL.cyan, 14, 120); }
   } else if (s.effect==='flag'){
     l.used = true; lv.flags.add(s.flag); toast(s.msg,'',COL.lime,4); sfx('check'); burst(l.x*T+8, l.y*T+8, COL.lime, 14, 110);
+  } else if (s.effect==='measure'){
+    lv.measure = s.measure; lv.flags.add('measured');
+    for (const o of lv.levers) if (o.spec.effect==='measure') o.used = true;
+    toast(s.msg, 'Measure', COL.orange, 6); sfx('check'); burst(l.x*T+8, l.y*T+4, COL.orange, 12, 90);
   } else if (s.effect==='timer'){
     if (lv.timed[s.flag] > 0) return;
     l.used = true; lv.flags.add(s.flag); lv.timed[s.flag] = s.secs; toast(s.msg,'Clock',COL.orange,3); sfx('check');
@@ -1284,12 +1479,15 @@ function completeLevel(){
   if (lv.done) return;
   lv.done = true; sfx('win'); confetti();
   const def = lv.def, first = !save.cleared[def.id];
+  const before = OW.gates.map(g => gateIsOpen(g, save.cleared));
   save.cleared[def.id] = true;
+  if (def.relic) save.relics[def.relic.id] = true;
+  const newly = OW.gates.filter((g,i) => !before[i] && gateIsOpen(g, save.cleared));
   const secs = Math.max(1, Math.round(lv.time));
-  const best = save.best[def.id];
-  if (!best || secs < best.time) save.best[def.id] = { time:secs, outputs:lv.coins };
-  persist();
-  setTimeout(() => openDone(def, { secs, first }), 900);
+  const best = save.best[def.id] || {};
+  save.best[def.id] = { time:Math.min(best.time || 1e9, secs), outputs:Math.max(best.outputs || 0, lv.coins), outcomes:Math.max(best.outcomes || 0, lv.helped), people:lv.npcs.length };
+  persist(); hudDirty = true;
+  setTimeout(() => openDone(def, { secs, first, newly }), 900);
 }
 
 // ================= MAP =================
@@ -1304,7 +1502,46 @@ function snapMapCam(){
   map.cam.x = clamp(p.x - VIEW_W/2, 0, OW.w*T - VIEW_W);
   map.cam.y = clamp(p.y - VIEW_H/2, 0, OW.h*T - VIEW_H);
 }
-function gateOpen(i){ return !!save.cleared[OW.gates[i].needs]; }
+function gateOpen(i){ return gateIsOpen(OW.gates[i], save.cleared); }
+const MAP_TALK = {
+  guide:{ name:'Rosa, the guide', color:COL.violet, town:null, lines:() => {
+    const n = LEVELS.filter(l => save.cleared[l.id]).length;
+    const have = LEVELS.filter(l => save.relics[l.relic.id]).map(l => l.relic.name);
+    if (!n) return ['Welcome. Three towns are open to you: Problem Village, Whys Well and Experience Bay. Go in any order.',
+      'Some paths need things from more than one town. The Clarity Citadel gate wants a problem statement and a root cause.',
+      'Talk to people out here. They tell you whether anything actually changed for them.'];
+    return [`You carry: ${have.join(', ')}.`,
+      'Each town gives you something another place needs. Sealed gates say exactly what they want.',
+      n===7 ? 'Every town is cleared. Take your notebook to your teacher.' : 'Coins are nice. Count the people who are better off instead.'];
+  }},
+  player:{ name:'Your first player', color:COL.pink, town:null, lines:() => {
+    const ps = wbVal('l1-ps'), seven = wbVal('l6-7');
+    if (!ps) return ['Hi. I am the kind of person your game is for. At least, I think so: you have not written down what problem it solves for me.',
+      `Open your notebook (${coarse ? 'the Notebook button' : 'press N'}) and write your problem statement in Lesson 1. I will read it.`];
+    return [`You wrote that your game solves this: “${ps}”. Is that really my problem?`,
+      seven ? `Your 7-star version: “${seven}”. I would play that.` : 'What would a 7-star version feel like for me? There is a page for it in Lesson 6 of your notebook.'];
+  }},
+  applicant:{ name:'Grant applicant', color:COL.cyan, town:'l2',
+    before:['My grant application keeps bouncing back. Nobody can tell me why.'],
+    after:['Someone finally asked why, five times. They fixed the form, and I got my grant.'] },
+  driver:{ name:'Driver', color:COL.amber, town:'l6',
+    before:['Parking here means mental maths and running back to the car.'],
+    after:['Now it works out the fee and lets me extend from my phone.'] },
+  officer:{ name:'Policy officer', color:COL.violet, town:'l3',
+    before:['Policy, ops and tech keep arguing about what we are even solving.'],
+    after:['Your 4Cs statement got us all pointed at the same problem.'] },
+  resident:{ name:'Resident', color:COL.lime, town:'l5',
+    before:['They want to build a whole booking system before checking that anyone would use it.'],
+    after:['They tested a QR code first. I booked in two taps.'] },
+  teacher:{ name:'Teacher', color:COL.orange, town:'l4',
+    before:['Does the new tool save me time? Nobody measures it.'],
+    after:['They track time saved per teacher now, with an early signal every week.'] }
+};
+function talkLines(id){ const t = MAP_TALK[id]; return t.lines ? t.lines() : (save.cleared[t.town] ? t.after : t.before); }
+function gateNeedsText(g){
+  const parts = g.needs.map(n => `${save.cleared[n] ? '✓' : '✗'} ${LV[n].relic.name} (${LV[n].name})`);
+  return g.any ? `Sealed. Opens with either: ${parts.join(' or ')}.` : `Sealed. Needs ${parts.join(', ')}.`;
+}
 function mapBlocked(tx, ty){
   if (tx<0 || ty<0 || tx>=OW.w || ty>=OW.h) return true;
   const c = map.g[ty][tx];
@@ -1338,14 +1575,25 @@ function updateMap(dt){
   let gateMsg = null;
   OW.gates.forEach((g,i) => {
     if (gateOpen(i)) return;
-    for (const [x,y] of g.cells) if (Math.abs(p.x+5 - (x*T+8)) < 22 && Math.abs(p.y+5 - (y*T+8)) < 22){ gateMsg = `Sealed. Clear ${LV[g.needs].name} to open this path.`; }
+    for (const [x,y] of g.cells) if (Math.abs(p.x+5 - (x*T+8)) < 22 && Math.abs(p.y+5 - (y*T+8)) < 22) gateMsg = gateNeedsText(g);
   });
+  let person = null;
+  for (const n of OW.npcs){ if (Math.hypot(p.x+5 - (n.x*T+8), p.y+5 - (n.y*T+8)) < 16) person = n; }
+  if (person !== map.person){ map.person = person; map.line = 0; }
+  const GO = coarse ? 'Tap Go' : 'Press Enter';
   if (near){
     const d = LV[near.id], done = save.cleared[near.id];
-    signNow = { tag:`Town ${d.n}`, text:`${d.name}: Lesson ${d.n}, ${d.lesson}.${done ? ' Cleared.' : ''} ${coarse ? 'Tap Go' : 'Press Enter'} to go in.`, color:d.accent };
+    const best = save.best[near.id];
+    signNow = { tag:`Town ${d.n}`, text:`${d.name}: Lesson ${d.n}, ${d.lesson}.${done && best && best.people ? ` Cleared, ${best.outcomes}/${best.people} people helped.` : done ? ' Cleared.' : ''} ${GO} to go in.`, color:d.accent };
+  } else if (person){
+    const t = MAP_TALK[person.id], ls = talkLines(person.id);
+    signNow = { tag:t.name, text:`“${ls[map.line % ls.length]}”${ls.length > 1 ? ` (${GO} to keep talking)` : ''}`, color:t.color };
   } else if (gateMsg) signNow = { tag:'Sealed', text:gateMsg, color:COL.danger };
   else signNow = null;
-  if ((pressed.enter || pressed.jump || pressed.fire) && near){ enterTown(near); return; }
+  if (pressed.enter || pressed.jump || pressed.fire){
+    if (near){ enterTown(near); return; }
+    if (person){ map.line++; sfx('check'); }
+  }
   for (const q of map.parts){ q.life -= dt; q.vy += q.g*dt; q.x += q.vx*dt; q.y += q.vy*dt; }
   map.parts = map.parts.filter(q => q.life > 0);
   const tx = p.x - VIEW_W/2, ty = p.y - VIEW_H/2;
@@ -1363,7 +1611,7 @@ function toMap(opts){
   locEl.textContent = 'The map';
   nbBtn.hidden = false; pauseBtn.hidden = true;
   $('jumpLbl').textContent = 'Go';
-  idleText = `Walk to a town and ${coarse ? 'tap Go' : 'press Enter'} to go in. ${coarse ? 'The Notebook button' : 'N'} opens your Field Notebook.`;
+  idleText = `Pick any open town and ${coarse ? 'tap Go' : 'press Enter'} to go in. Walk up to people to talk. ${coarse ? 'The Notebook button' : 'N'} opens your Field Notebook.`;
   cur = null; queue.length = 0; signNow = null; bannerEl.hidden = true;
   if (opts && opts.from){
     const t = TOWNS.find(t => t.id===opts.from);
@@ -1372,8 +1620,7 @@ function toMap(opts){
   snapMapCam();
   if (opts && opts.opened){
     toast(opts.opened, 'Path open', COL.lime, 6);
-    const gi = OW.gates.findIndex(g => g.needs===opts.from);
-    if (gi >= 0 && !reduceMotion) for (const [x,y] of OW.gates[gi].cells) for (let i=0;i<14;i++){ const a=Math.random()*6.28, v=40+Math.random()*60; map.parts.push({ x:x*T+8, y:y*T+8, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:0.9, max:0.9, color:COL.lime, s:2, g:60 }); }
+    if (!reduceMotion) for (const gt of (opts.gates || [])) for (const [x,y] of gt.cells) for (let i=0;i<14;i++){ const a=Math.random()*6.28, v=40+Math.random()*60; map.parts.push({ x:x*T+8, y:y*T+8, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:0.9, max:0.9, color:COL.lime, s:2, g:60 }); }
   }
   hudDirty = true;
 }
@@ -1487,12 +1734,17 @@ function drawLevel(){
     ctx.restore();
     ctx.strokeStyle = cols[0]; ctx.lineWidth = 1.2; ctx.strokeRect(x+0.6, y+0.6, w-1.2, h-1.2);
     const lx = x + w/2, ly = horiz ? y + h/2 : y + h/2;
+    const n = d.spec.needs || {};
+    if (d.spec.choice){
+      text(d.wrong ? '✗' : '?', lx, ly+0.5, 10, d.wrong ? COL.danger : COL.ink);
+      continue;
+    }
     ctx.fillStyle = '#100c28'; rr(lx-5, ly-4, 10, 9, 2); ctx.fill(); ctx.strokeStyle = COL.ink; ctx.lineWidth = 1; ctx.stroke();
     ctx.beginPath(); ctx.arc(lx, ly-4, 3, Math.PI, 0); ctx.stroke();
-    const n = d.spec.needs || {};
     if (!horiz){
       let lbl = '';
-      if (n.items) lbl = n.items.map(i => (lv.got.has(i) ? '●' : '○')).join('');
+      if (n.stmt){ const st = lv.def.statements[n.stmt]; lbl = st.slots.map(s => lv.slots[n.stmt][s.key] ? '●' : '○').join(''); }
+      else if (n.items) lbl = n.items.map(i => (lv.got.has(i) ? '●' : '○')).join('');
       else if (n.coins) lbl = `${Math.min(lv.coins, n.coins)}/${n.coins}`;
       else if (n.stars) lbl = `★${Math.min(lv.stars, n.stars)}/${n.stars}`;
       if (lbl) text(lbl, lx, y-6, 7, COL.ink);
@@ -1513,6 +1765,17 @@ function drawLevel(){
       const pulse = l.used ? 0 : Math.sin(clock*4)*1;
       ctx.fillStyle = hexA(COL.ink,0.5); ctx.fillRect(x+7, y+10, 2, 6);
       for (const [r,c] of [[6+pulse,COL.orange],[4,COL.ink],[2,COL.orange]]){ ctx.beginPath(); ctx.arc(x+8, y+6, r, 0, Math.PI*2); ctx.fillStyle = l.used ? hexA(c,0.35) : c; ctx.fill(); }
+      continue;
+    }
+    if (l.spec.effect==='measure'){
+      const chosen = lv.measure === l.spec.measure, col = chosen ? COL.lime : lv.measure ? COL.grey : COL.orange;
+      ctx.fillStyle = hexA(COL.ink, 0.4); ctx.fillRect(x+7, y+6, 2, 10);
+      ctx.fillStyle = '#16113a'; rr(x, y-6, 16, 12, 2); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath();
+      if (l.spec.measure==='vanity'){ ctx.moveTo(x+3, y+3); ctx.lineTo(x+7, y-1); ctx.lineTo(x+10, y+1); ctx.lineTo(x+13, y-4); }
+      else if (l.spec.measure==='leading'){ for (let i=0;i<4;i++){ ctx.moveTo(x+3+i*3, y+3); ctx.lineTo(x+3+i*3, y+1-i*1.5); } }
+      else { ctx.arc(x+8, y, 4, 0, Math.PI*2); ctx.moveTo(x+8, y); ctx.lineTo(x+8, y-3); ctx.moveTo(x+8, y); ctx.lineTo(x+10, y+1); }
+      ctx.stroke();
       continue;
     }
     ctx.fillStyle = '#1b1542'; rr(x+2, y+11, 12, 5, 2); ctx.fill(); ctx.strokeStyle = l.spec.effect==='none' ? COL.grey : COL.amber; ctx.lineWidth = 1; ctx.stroke();
@@ -1556,13 +1819,15 @@ function drawLevel(){
       const ip = itemPos(it); ctx.globalAlpha = 0.25; ctx.strokeStyle = s.color; ctx.setLineDash([2,2]); ctx.strokeRect(ip.x-5, ip.y-5, 10, 10); ctx.setLineDash([]); ctx.globalAlpha = 1; continue;
     }
     const ip = itemPos(it);
-    if (s.t==='decoy') drawDecoy(ip.x, ip.y, s.label);
+    if (s.t==='frag') drawFrag(ip.x, ip.y);
+    else if (s.t==='decoy') drawDecoy(ip.x, ip.y, s.label);
     else drawGem(ip.x, ip.y, s.color, s.glyph);
     if (s.hiddenUntil && lv.timed[s.hiddenUntil] > 0){
       const f = lv.timed[s.hiddenUntil] / 9;
       ctx.strokeStyle = COL.orange; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ip.x, ip.y, 11, -Math.PI/2, -Math.PI/2 + Math.PI*2*f); ctx.stroke();
     }
   }
+  for (const n of lv.npcs) drawNpc(n);
   // enemies
   for (const e of lv.enemies) drawEnemy(e);
   if (lv.boss) drawBoss(lv.boss);
@@ -1597,6 +1862,29 @@ function drawGem(x, y, color, glyph){
   ctx.fillStyle = '#160f33'; ctx.fillRect(-5.5, -5.5, 11, 11); ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.strokeRect(-5.5, -5.5, 11, 11);
   ctx.restore();
   text(glyph, x, y+0.5, 8, color);
+}
+function drawFrag(x, y){
+  const acc = lv.def.accent;
+  ctx.fillStyle = hexA(COL.ink, 0.16); ctx.beginPath(); ctx.arc(x, y, 10 + Math.sin(clock*3)*1.2, 0, Math.PI*2); ctx.fill();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(clock*2)*0.15);
+  ctx.fillStyle = '#f3f1ff'; ctx.beginPath(); ctx.moveTo(-6,-5); ctx.lineTo(5,-6); ctx.lineTo(6,4); ctx.lineTo(-1,6); ctx.lineTo(-6,3); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = acc; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = hexA('#07061a', 0.7); ctx.fillRect(-4,-3,7,1.2); ctx.fillRect(-4,-0.5,8,1.2); ctx.fillRect(-4,2,5,1.2);
+  ctx.restore();
+}
+function drawNpc(n){
+  const cx = n.x*T+8, fy = (n.y+1)*T, col = n.helped ? COL.lime : COL.grey;
+  const bob = n.helped ? Math.abs(Math.sin(n.t*3))*1.5 : 0;
+  ctx.fillStyle = hexA(col, 0.18); ctx.beginPath(); ctx.ellipse(cx, fy-8, 9, 11, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#1b1546'; ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+  rr(cx-4, fy-12-bob, 8, 11, 3); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, fy-15.5-bob, 3.6, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = COL.ink; ctx.fillRect(cx-2, fy-16-bob, 1.2, 1.2); ctx.fillRect(cx+0.8, fy-16-bob, 1.2, 1.2);
+  ctx.strokeStyle = COL.ink; ctx.lineWidth = 0.8; ctx.beginPath();
+  if (n.helped) ctx.arc(cx, fy-15-bob, 1.6, 0.2, Math.PI-0.2); else { ctx.moveTo(cx-1.5, fy-13.6); ctx.lineTo(cx+1.5, fy-13.6); }
+  ctx.stroke();
+  if (n.helped) drawStar(cx+6, fy-21 - Math.sin(n.t*4)*1.5, 2.5, COL.lime);
+  else text('…', cx+6, fy-22, 7, COL.muted);
 }
 function drawDecoy(x, y, label){
   const tw = Math.sin(clock*5);
@@ -1721,6 +2009,7 @@ function drawDark(){
   };
   hole(lv.p.x + lv.p.w/2, lv.p.y + lv.p.h/2, 62);
   for (const it of lv.items) if (!it.got){ const ip = itemPos(it); hole(ip.x, ip.y, 16); }
+  for (const n of lv.npcs) hole(n.x*T+8, n.y*T+4, 14);
   for (const s of lv.signs) hole(s.x*T+8, s.y*T+6, 12);
   for (const e of lv.enemies) if (!e.dead) hole(e.x+e.w/2, e.y+e.h/2, 12);
   ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(fogC, 0, 0);
@@ -1736,7 +2025,12 @@ function drawMap(){
     const c = g[y][x], px = x*T, py = y*T;
     ctx.fillStyle = '#0c0a24'; ctx.fillRect(px, py, T, T);
     ctx.fillStyle = 'rgba(161,115,255,.07)'; ctx.fillRect(px, py, T, 0.6); ctx.fillRect(px, py, 0.6, T);
-    if (c===','){ ctx.fillStyle = hexA(COL.lime, 0.28); ctx.fillRect(px+4, py+9, 1.5, 3); ctx.fillRect(px+8, py+7, 1.5, 4); ctx.fillRect(px+11, py+10, 1.5, 2); }
+    if (c==='='){
+      ctx.fillStyle = '#081634'; ctx.fillRect(px, py, T, T);
+      ctx.fillStyle = '#2a2050'; ctx.fillRect(px, py+2, T, T-4);
+      ctx.fillStyle = hexA(COL.amber, 0.55); for (let k=0;k<4;k++) ctx.fillRect(px+k*4+1, py+2, 1, T-4);
+      ctx.fillStyle = COL.amber; ctx.fillRect(px, py+2, T, 1); ctx.fillRect(px, py+T-3, T, 1);
+    } else if (c===','){ ctx.fillStyle = hexA(COL.lime, 0.28); ctx.fillRect(px+4, py+9, 1.5, 3); ctx.fillRect(px+8, py+7, 1.5, 4); ctx.fillRect(px+11, py+10, 1.5, 2); }
     else if (c===':' || ((c>='0'&&c<='9') && gateOpen(+c))){
       ctx.fillStyle = '#1a1546'; ctx.fillRect(px, py, T, T);
       ctx.fillStyle = hexA(COL.cyan, 0.35); ctx.fillRect(px+7, py+7, 2, 2);
@@ -1779,6 +2073,19 @@ function drawMap(){
     text(d.name, cx, cy+15.5, 7, isNear ? COL.ink : hexA(COL.ink, 0.85));
     if (done) drawStar(cx+12, cy-10, 4, COL.lime);
   }
+  // people
+  for (const n of OW.npcs){
+    const t = MAP_TALK[n.id], cx = n.x*T+8, cy = n.y*T+8;
+    const helped = t.town && save.cleared[t.town];
+    const col = t.town ? (helped ? COL.lime : COL.grey) : t.color;
+    const bob = Math.sin(clock*2 + n.x)*0.8;
+    ctx.fillStyle = hexA(col, 0.2); ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill();
+    ctx.fillStyle = '#1b1546'; ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy+2+bob, 4, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy-3.5+bob, 2.8, 0, 7); ctx.fill(); ctx.stroke();
+    if (helped) drawStar(cx+6, cy-7, 2.4, COL.lime);
+    else text(t.town ? '…' : '!', cx+6, cy-8 + bob, 7, t.town ? COL.muted : t.color);
+  }
   // player (top-down)
   const p = map.p, px = p.x+5, py = p.y+5, bob = p.moving ? Math.sin(p.t*14)*0.8 : 0;
   ctx.fillStyle = hexA(COL.cyan, 0.25); ctx.beginPath(); ctx.arc(px, py, 9, 0, 7); ctx.fill();
@@ -1798,9 +2105,24 @@ function renderHud(){
   if (mode==='level' && lv){
     const p = lv.p, def = lv.def;
     h += `<span class="hearts" aria-label="${p.hearts} of 3 hearts">${HEART(p.hearts>=1)}${HEART(p.hearts>=2)}${HEART(p.hearts>=3)}</span>`;
-    h += chip(`<span class="n">${lv.coins}</span> outputs`, false, COL.amber, 'coin');
-    for (const it of (def.hud || [])) h += chip(esc(it.label), lv.got.has(it.id), it.color || lv.itemColor[it.id] || def.accent);
-    if (def.id==='l3') h += chip(`Evidence <span class="n">${(lv.got.has('ev1')?1:0)+(lv.got.has('ev2')?1:0)}/2</span>`, lv.got.has('ev1') && lv.got.has('ev2'), COL.amber);
+    const m = lv.measure, l4 = def.id==='l4';
+    if (l4 && m==='vanity'){
+      h += chip(`Page views <span class="n">${(10000 + Math.floor(lv.time*137) + lv.coins*50).toLocaleString('en')}</span> ↑`, true, COL.orange);
+    } else {
+      const N = lv.npcs.length;
+      if (N) h += (l4 && m==='lagging' && !lv.done) ? chip('Outcomes: you see them at the end', false, COL.lime) : chip(`Outcomes <span class="n">${lv.helped}/${N}</span>`, lv.helped===N, COL.lime);
+      h += chip(`<span class="n">${lv.coins}</span> outputs`, false, COL.amber, 'coin');
+      for (const it of (def.hud || [])) h += chip(esc(it.label), lv.got.has(it.id), it.color || lv.itemColor[it.id] || def.accent);
+      if (l4){
+        if (m==='leading'){ const good = lv.frags.filter(f => f.slot).length + Object.keys(lv.slots.smart).length; h += chip(`SMART pieces <span class="n">${good}/5</span>`, good===5, COL.orange); }
+      } else {
+        for (const sid in (def.statements || {})) for (const s of def.statements[sid].slots) h += chip(esc(s.label), !!lv.slots[sid][s.key], def.accent);
+        if (lv.frags.length) h += chip(`Fragments <span class="n">${lv.frags.length}</span>`, false, COL.ink);
+      }
+      if (l4 && m!=='lagging' && lv.frags.length && m) h += chip(`Fragments <span class="n">${lv.frags.length}</span>`, false, COL.ink);
+      if (def.testBudget) h += chip(`Tests left <span class="n">${lv.tests}/${def.testBudget}</span>`, false, lv.tests ? COL.lime : COL.danger, lv.tests ? '' : 'warn');
+      if (def.id==='l2' && lv.wrong) h += chip(`Wrong turns <span class="n">${lv.wrong}</span>`, false, COL.danger, 'warn');
+    }
     if (def.id==='l6') h += chip(`★ <span class="n">${lv.stars}/11</span>`, lv.stars >= 7, COL.amber);
     for (const f in lv.timed) h += chip(`Clock <span class="n">${Math.max(0, Math.ceil(lv.timed[f]))}s</span>`, true, COL.orange);
     if (lv.boss && lv.boss.active && !lv.boss.dead) h += chip(`Big Bang <span class="n">${lv.boss.hp}/5</span>`, false, COL.pink, 'warn');
@@ -1808,6 +2130,8 @@ function renderHud(){
   } else {
     const n = LEVELS.filter(l => save.cleared[l.id]).length;
     h += chip(`<span class="n">${n}/7</span> towns cleared`, n===7, COL.lime);
+    const ppl = OW.npcs.filter(p => MAP_TALK[p.id].town && save.cleared[MAP_TALK[p.id].town]).length, tot = OW.npcs.filter(p => MAP_TALK[p.id].town).length;
+    h += chip(`People helped <span class="n">${ppl}/${tot}</span>`, ppl===tot, COL.lime);
     const seen = Object.keys(SPECIES).filter(k => save.seen[k]===2).length;
     h += chip(`<span class="n">${seen}/${Object.keys(SPECIES).length}</span> in the Field Guide`, false, COL.violet);
   }
@@ -1875,33 +2199,97 @@ pauseBtn.addEventListener('click', openPause);
 function openDone(def, st){
   $('dnK').textContent = `Town ${def.n} cleared · Lesson ${def.n}`;
   $('dnT').textContent = def.outro.title;
-  const total = lv.L.coins.length;
-  const stats = [[fmtTime(st.secs),'time'],[`${lv.coins}/${total}`,'outputs collected'],[lv.questions,'questions asked'],[lv.stuns,'stuns'],[lv.setbacks,'setbacks']];
+  const total = lv.L.coins.length, N = lv.npcs.length;
+  const stats = [[`${lv.helped}/${N}`,'people helped (outcomes)'],[`${lv.coins}/${total}`,'outputs collected (helped nobody)'],[fmtTime(st.secs),'time'],[lv.questions,'questions asked']];
+  if (def.statements) stats.push([lv.misplaced,'misplaced fragments']);
+  if (def.id==='l2') stats.push([lv.wrong,'wrong turns']);
+  if (def.testBudget) stats.push([`${lv.testsUsed}/${def.testBudget}`,'tests spent']);
+  stats.push([lv.setbacks,'setbacks']);
   $('dnStats').innerHTML = stats.map(([v,l]) => `<div class="stat"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('');
-  $('dnLines').innerHTML = def.outro.lines.map(l => {
-    if (l==='VCR'){ const r = (lv.coins / st.secs); return `<li>Your run's value-cost ratio: ${lv.coins} outputs ÷ ${st.secs} seconds = ${r.toFixed(2)} per second. On its own that is neither good nor bad. It sharpens the question: what would an extra second return?</li>`; }
-    return `<li>${esc(l)}</li>`;
-  }).join('');
-  $('dnTurn').innerHTML = `<b>Your turn.</b> ${esc(def.outro.turn)} The workbook for Lesson ${def.n} is in your Field Notebook.`;
-  let next = '';
-  const gi = OW.gates.findIndex(g => g.needs===def.id);
-  const allDone = LEVELS.every(l => save.cleared[l.id]);
-  if (st.first && gi >= 0){ const nt = LEVELS[def.n]; next = `A sealed path on the map is open. Next: Town ${nt.n}, ${nt.name}.`; }
-  else if (allDone) next = 'Every town is cleared. Bring your answers from the notebook to your teacher and get them challenged.';
+  const grade = lv.helped===N ? `Everyone here is better off. That is the outcome; the ${lv.coins} coins were only outputs.` : `${N-lv.helped} ${N-lv.helped===1 ? 'person is' : 'people are'} still waiting for a change. You can replay the town to help them.`;
+  const special = {
+    VCR: () => `Your run's value-cost ratio: ${lv.coins} outputs ÷ ${st.secs} seconds = ${(lv.coins/st.secs).toFixed(2)} per second. On its own that is neither good nor bad. It sharpens the question: what would an extra second return?`,
+    MEASURE: () => ({ vanity:'You tracked page views. They rose the whole time and told you nothing about whether teachers saved time.', leading:'You tracked teachers onboarded: a leading indicator. It gave you early feedback on your SMART pieces as you went.', lagging:'You tracked time saved per teacher: lagging. Closest to the outcome, but you only saw it at the end. Pair it with a leading indicator.' })[lv.measure] || '',
+    TESTS: () => `You spent ${lv.testsUsed} of ${def.testBudget} tests. ${lv.testsUsed <= 5 ? 'You saved them for the places where being wrong would hurt.' : 'Next time, skip testing over solid ground: being wrong there is cheap.'}`
+  };
+  $('dnLines').innerHTML = [grade, ...def.outro.lines.map(l => special[l] ? special[l]() : l)].filter(Boolean).map(l => `<li>${esc(l)}</li>`).join('');
+  $('dnTurn').innerHTML = `<b>Your turn.</b> ${esc(def.outro.turn)} The workbook for Lesson ${def.n} is in your Field Notebook, and your answers show up in the towns.`;
+  const bits = [];
+  if (st.first && def.relic) bits.push(`You earned the ${def.relic.name}.`);
+  for (const g of st.newly) bits.push(g.to ? `The path to ${LV[g.to].name} is open.` : 'A shortcut on the map is open.');
+  if (LEVELS.every(l => save.cleared[l.id])) bits.push('Every town is cleared. Bring your notebook answers to your teacher and get them challenged.');
+  const next = bits.join(' ');
   $('dnNext').textContent = next; $('dnNext').hidden = !next;
-  openDone.ctx = { id:def.id, first:st.first, gi };
+  openDone.ctx = { id:def.id, first:st.first, newly:st.newly };
   openModal('doneModal');
 }
 function fmtTime(s){ const m = Math.floor(s/60), r = s%60; return m ? `${m}:${String(r).padStart(2,'0')}` : `${r}s`; }
 function backFromLevel(id, thenNb){
   const c = openDone.ctx || {};
-  let opened = null;
-  if (c.first && c.gi >= 0){ const nt = LEVELS[LV[id].n]; opened = `The path to ${nt.name} is open.`; }
-  toMap({ from:id, opened });
+  const newly = c.newly || [];
+  const opened = newly.length ? newly.map(g => g.to ? `The path to ${LV[g.to].name} is open.` : 'A shortcut is open.').join(' ') : null;
+  toMap({ from:id, opened, gates:newly });
   if (thenNb) openNotebook(LV[id].n);
 }
 $('dnMap').addEventListener('click', () => { const id = lv.def.id; closeModal(); backFromLevel(id); });
 $('dnNb').addEventListener('click', () => { const id = lv.def.id; closeModal(); backFromLevel(id, true); });
+
+// ================= STATEMENT BUILDER =================
+const SLOT_DEF = {
+  who:'This slot is who has the problem.', what:'This slot is what goes wrong for them today.',
+  clarity:'Clarity says who is affected, what they are trying to do, and how badly it goes wrong.',
+  consequence:'Consequence says what happens if nobody solves it.',
+  cause:'Cause says why the problem exists, pointing toward the root.',
+  confirmation:'Confirmation is evidence that the problem is real, significant and worth prioritising.',
+  S:'Specific is a precise outcome, not a vague direction.', M:'Measurable is a concrete data point.',
+  A:'Achievable is ambitious but grounded in real capacity.', R:'Relevant means it moves when the problem is being solved.',
+  T:'Time-bound anchors it to a timeframe.'
+};
+let bdDoor = null;
+function openBuilder(d){ bdDoor = d; $('bdFb').textContent = ''; $('bdFb').className = 'fb'; renderBuilder(); openModal('buildModal'); }
+function renderBuilder(){
+  const id = bdDoor.spec.needs.stmt, st = lv.def.statements[id], filled = lv.slots[id];
+  $('bdK').textContent = `Town ${lv.def.n} · ${bdDoor.spec.label}`;
+  $('bdT').textContent = st.title;
+  const mine = key => { const v = wbVal(key), m = WB_META[key]; return v ? `<div class="mine">Your game: “${esc(v)}”</div>` : `<div class="mine blank">Your game: blank. Write “${esc(m ? m.label : key)}” in the notebook (Lesson ${m ? m.n : '?'}).</div>`; };
+  let h = st.slots.map(s => { const f = filled[s.key];
+    return `<div class="slot${f ? ' full' : ''}"><div class="k">${esc(s.label)}</div><div class="v${f ? '' : ' empty'}">${f ? '“' + esc(f.text) + '”' : 'Empty'}</div>${s.wb ? mine(s.wb) : ''}</div>`; }).join('');
+  if (st.wb) h += `<div class="slot">${mine(st.wb).replace('class="mine', 'style="margin-top:0" class="mine')}</div>`;
+  $('bdSlots').innerHTML = h;
+  const open = st.slots.filter(s => !filled[s.key]);
+  $('bdFrags').innerHTML = lv.frags.length ? lv.frags.map((f,i) => `<div class="fcard"><div class="ft">“${esc(f.text)}”</div><div class="opts">${open.map(s => `<button class="btn" type="button" data-i="${i}" data-k="${s.key}">${esc(s.label)}</button>`).join('')}<button class="btn out" type="button" data-i="${i}" data-k="none">Leave it out</button></div></div>`).join('')
+    : `<p>${stmtDone(id) ? 'Nothing left to place.' : 'You are not carrying any fragments. Question the enemies in this town: they drop them.'}</p>`;
+  const done = stmtDone(id);
+  $('bdClose').textContent = done ? 'Open the gate' : 'Back to the town';
+  if (done){ $('bdFb').textContent = 'The statement is complete. The gate will open.'; $('bdFb').className = 'fb ok'; }
+}
+$('bdFrags').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  const id = bdDoor.spec.needs.stmt, st = lv.def.statements[id], f = lv.frags[+b.dataset.i], k = b.dataset.k, fb = $('bdFb');
+  if (!f) return;
+  let ok = false, msg = '';
+  if (k==='none'){
+    if (f.slot===null){ lv.frags.splice(+b.dataset.i, 1); ok = true; msg = `Left out. ${f.hint}`; }
+    else { lv.misplaced++; msg = `Keep that one: it belongs in the statement. ${SLOT_DEF[f.slot] ? 'Look at the slots again.' : ''}`; }
+  } else if (f.slot===k){
+    lv.slots[id][k] = f; lv.frags.splice(+b.dataset.i, 1); ok = true;
+    msg = `${st.slots.find(s => s.key===k).label}: ${f.hint}`;
+  } else {
+    lv.misplaced++;
+    msg = f.slot===null ? `That does not belong in any slot. ${f.hint}` : `Not that one. ${SLOT_DEF[k] || ''} Does the fragment say that?`;
+  }
+  sfx(ok ? 'key' : 'locked');
+  fb.textContent = msg; fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  hudDirty = true;
+  const keep = fb.textContent, cls = fb.className;
+  renderBuilder();
+  if (!stmtDone(id)){ fb.textContent = keep; fb.className = cls; }
+  const first = $('bdFrags').querySelector('button'); (first || $('bdClose')).focus();
+});
+$('bdClose').addEventListener('click', () => {
+  closeModal();
+  if (bdDoor && !bdDoor.open && meets(bdDoor.spec.needs)) openDoor(bdDoor);
+});
 
 // ================= NOTEBOOK =================
 const WORKBOOK = [
@@ -1927,6 +2315,8 @@ const WORKBOOK = [
     fields:[{ id:'l7-1', label:'Step 1: my problem, defined with Five Whys and the 4Cs (paste from Lessons 2 and 3)', rows:4 },{ id:'l7-2', label:'Step 2: a SMART metric and its VCR (from Lesson 4)', rows:3 },{ id:'l7-3', label:'Step 3: my biggest risk, the simplest test, and where I start small', rows:3 }],
     checks:['My problem statement names no solution','I defined success as an outcome','My first version is a skateboard, not a car'] }
 ];
+const WB_META = {};
+WORKBOOK.forEach(w => w.fields.forEach(f => { WB_META[f.id] = { label:f.label, n:w.n }; }));
 const TOOLKIT = [
   { n:1, name:'Three principles', desc:'Problems before solutions. Outcomes over outputs. Policy, Ops and Tech together.' },
   { n:2, name:'Five Whys', desc:'Find the root cause: a cause in your control, close to the outcome.' },
@@ -2004,7 +2394,7 @@ $('nbBody').addEventListener('click', e => {
   if (e.target.id==='resetBtn'){
     const b = e.target;
     if (!b.classList.contains('arm')){ b.classList.add('arm'); b.textContent = 'Tap again to reset towns, Field Guide and map position. Workbook answers stay.'; return; }
-    save.cleared = {}; save.best = {}; save.seen = {}; save.map = null; persist();
+    save.cleared = {}; save.best = {}; save.seen = {}; save.relics = {}; save.map = null; persist();
     initMap(); toMap(); renderNotebook(); hudDirty = true;
   }
 });
@@ -2040,7 +2430,8 @@ function renderTools(){
   let h = '<p class="intro" style="margin-top:0">One tool per town. Clear a town to add its tool.</p><div class="grid">';
   for (const t of TOOLKIT){
     const done = save.cleared['l'+t.n];
-    h += `<div class="card${done ? '' : ' locked'}"><div class="top"><div><div class="les">Town ${t.n} · ${esc(LV['l'+t.n].name)}</div><h4>${esc(t.name)}</h4></div>${done ? '<span class="badge ok">Earned</span>' : '<span class="badge no">Locked</span>'}</div><p>${done ? esc(t.desc) : `Clear Town ${t.n} to earn it.`}</p></div>`;
+    const lvd = LV['l'+t.n], b = save.best[lvd.id];
+    h += `<div class="card${done ? '' : ' locked'}"><div class="top"><div><div class="les">Town ${t.n} · ${esc(lvd.name)}</div><h4>${esc(t.name)}</h4></div>${done ? '<span class="badge ok">Earned</span>' : '<span class="badge no">Locked</span>'}</div><p>${done ? esc(t.desc) : `Clear Town ${t.n} to earn it.`}</p><p>Carries: <b>${esc(lvd.relic.name)}</b>${b && b.people ? ` · best: ${b.outcomes}/${b.people} people helped` : ''}</p></div>`;
   }
   h += '</div><button class="danger-link" type="button" id="resetBtn">Reset game progress</button>';
   return h;
@@ -2081,6 +2472,6 @@ function boot(data){
 }
 if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ save }));
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot((window.claude && window.claude.hot && window.claude.hot.data) || {});
-window.__ptg = { startLevel: id => { closeModal(); startLevel(id); }, toMap, LEVELS };
+window.__ptg = { startLevel: id => { closeModal(); startLevel(id); }, toMap, LEVELS, get lv(){ return lv; }, get save(){ return save; }, openBuilder, chooseHatch, completeLevel, renderHud };
 })();
 </script>
