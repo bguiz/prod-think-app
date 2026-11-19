@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>The Five Whys</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main data-lesson="lesson2">
+  <header style="display:flex;flex-direction:column;gap:0.8rem">
+    <p class="eyebrow">Product thinking · Lesson 2</p>
+    <h1>The Five Whys</h1>
+    <p class="lede">Your game has a problem it should solve. Today you find out whether that problem is the real one or just a symptom.</p>
+  </header>
+
+  <p class="win"><b>Your win today:</b> walk from a visible symptom to a cause you can act on, and choose the right level to fix.</p>
+
+  <section>
+    <h2>The method</h2>
+    <p>Start with the problem and ask why it happens. Take the answer and ask why again. Repeat about five times. Each answer peels back a layer, moving you from symptom to cause. <cite>[IDG Module 2]</cite></p>
+    <p>IDG gives two examples. Read the right-hand one slowly: the fix lands somewhere surprising.</p>
+    <div class="pair">
+      <div>
+        <h3>Everyday: ran a red light</h3>
+        <ol class="chain">
+          <li><span class="why">WHY?</span>You were late for work</li>
+          <li><span class="why">WHY?</span>You woke up late</li>
+          <li><span class="why">WHY?</span>Your alarm did not go off</li>
+          <li><span class="why">WHY?</span>The battery was flat</li>
+          <li><span class="why">WHY?</span>You forgot to replace it</li>
+        </ol>
+        <p class="fix">Fix: replace the battery, not buy a new alarm.</p>
+      </div>
+      <div>
+        <h3>Government: applicants can't access grants</h3>
+        <ol class="chain">
+          <li><span class="why">WHY?</span>Applications take too long to process</li>
+          <li><span class="why">WHY?</span>Officers spend too much time going back and forth</li>
+          <li><span class="why">WHY?</span>Applications keep coming in incomplete</li>
+          <li><span class="why">WHY?</span>The form is full of internal jargon</li>
+          <li><span class="why">WHY?</span>The form was designed around how the agency works, not how applicants think</li>
+        </ol>
+        <p class="fix">Fix: redesign the form, not the processing system.</p>
+      </div>
+    </div>
+    <p class="src">Source: <a href="https://www.idg.gov.sg/guides-resources/ai-301-build-with-ai/productthinking2/">IDG Module 2, Start With The Whys</a>. Wording of the chains is condensed from IDG's diagram.</p>
+  </section>
+
+  <section>
+    <h2>Choosing the right level to fix</h2>
+    <p>IDG's point: the goal is not a perfect root cause. It is a cause within your control and closely connected to the outcome you want.</p>
+    <div class="pair">
+      <div><h3>Aim for</h3><ul><li>Closer to the root cause</li><li>Within your timeline and resource limits</li></ul></div>
+      <div><h3>Avoid</h3><ul><li>Fixing symptoms while the root cause persists</li><li>Causes outside your sphere of influence</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Check yourself</h2>
+
+    <div class="quiz" data-correct="2">
+      <p class="q">1. In IDG's grants example, which fix did the Five Whys point to?</p>
+      <div class="opts">
+        <button class="opt">Hire more officers to speed up processing</button>
+        <button class="opt">Buy a faster system to process applications</button>
+        <button class="opt">Redesign the form, not the processing system</button>
+        <button class="opt">Add training so officers review forms faster</button>
+      </div>
+      <p class="fb" data-right="The jargon-filled form caused incomplete applications, which caused the delay." data-wrong="The first answer, slow processing, was only the symptom. The chain ended at the form."></p>
+    </div>
+
+    <div class="quiz" data-correct="0">
+      <p class="q">2. What is the goal of the exercise, according to IDG?</p>
+      <div class="opts">
+        <button class="opt">Find causes you control and that affect outcomes</button>
+        <button class="opt">Find the single perfect cause of every failure</button>
+        <button class="opt">Find who on the team caused the problem</button>
+        <button class="opt">Find every possible symptom linked to the problem</button>
+      </div>
+      <p class="fb" data-right="Usefulness beats perfection: within your control and tied to the outcome." data-wrong="IDG says the goal is not a perfect root cause but causes within your control that connect closely to the outcome."></p>
+    </div>
+
+    <div class="quiz" data-correct="3">
+      <p class="q">3. You have four candidate causes. Which does IDG advise avoiding?</p>
+      <div class="opts">
+        <button class="opt">A cause closer to the root of things</button>
+        <button class="opt">A cause within your own timeline and resources</button>
+        <button class="opt">A cause linking closely to the outcome sought</button>
+        <button class="opt">A cause outside your own sphere of influence</button>
+      </div>
+      <p class="fb" data-right="If you cannot influence it, fixing it is not your project." data-wrong="The other three are things to aim for. Avoid causes outside your sphere of influence."></p>
+    </div>
+
+    <div class="quiz" data-correct="1">
+      <p class="q">4. In the red-light example, which fix matched the root cause?</p>
+      <div class="opts">
+        <button class="opt">Buy a better and louder alarm clock</button>
+        <button class="opt">Replace the flat battery in the alarm</button>
+        <button class="opt">Leave home earlier for every future trip</button>
+        <button class="opt">Drive faster to make up lost time</button>
+      </div>
+      <p class="fb" data-right="The chain ended at a flat battery nobody replaced." data-wrong="The other fixes treat a symptom. The chain ended at the flat battery."></p>
+    </div>
+    <p class="score" id="score"></p>
+  </section>
+
+  <section>
+    <h2>Your turn</h2>
+    <p>Take the problem from Lesson 1 and ask why five times. Answer each why in a line. Everything is saved in this browser only.</p>
+    <div class="fieldset">
+      <label for="p" class="src">The problem (from Lesson 1)</label>
+      <textarea id="p" data-persist></textarea>
+      <label for="w1" class="src">Why 1</label><textarea id="w1" data-persist></textarea>
+      <label for="w2" class="src">Why 2</label><textarea id="w2" data-persist></textarea>
+      <label for="w3" class="src">Why 3</label><textarea id="w3" data-persist></textarea>
+      <label for="w4" class="src">Why 4</label><textarea id="w4" data-persist></textarea>
+      <label for="w5" class="src">Why 5</label><textarea id="w5" data-persist></textarea>
+    </div>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="k1" data-persist> The last answer is something I can influence</label></li>
+      <li><label><input type="checkbox" id="k2" data-persist> The last answer connects closely to the outcome I want</label></li>
+      <li><label><input type="checkbox" id="k3" data-persist> Fixing it would not leave the symptom in place</label></li>
+    </ul>
+    <p>If a box stays empty, ask one more why or back up a step. Bring me your chain and I will push on it.</p>
+  </section>
+
+  <section>
+    <h2>Next</h2>
+    <p>Next: <a href="0003-the-4cs.html">Lesson 3, The 4Cs</a>. Back to <a href="0001-problems-before-solutions.html">Lesson 1</a>. Terms are in the <a href="../reference/glossary.html">glossary</a>.</p>
+  </section>
+
+  <footer>
+    <p><b>Read next:</b> <a href="https://www.idg.gov.sg/guides-resources/ai-301-build-with-ai/productthinking2/">IDG Module 2, Start With The Whys</a>. It is the primary source for this lesson.</p>
+    <p><b>Stuck on something?</b> Ask me. I am your teacher, so bring me questions, your chain of whys, or anything unclear.</p>
+  </footer>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/persist.js"></script>
+</body>
+</html>

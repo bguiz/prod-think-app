@@ -1,0 +1,113 @@
+<title>Problems Before Solutions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<main data-lesson="lesson1">
+  <header style="display:flex;flex-direction:column;gap:0.8rem">
+    <p class="eyebrow">Product thinking · Lesson 1</p>
+    <h1>Problems Before Solutions</h1>
+    <p class="lede">You are building the Product Thinking Game. Before you design one level, you need to know what problem it solves and for whom.</p>
+  </header>
+
+  <p class="win"><b>Your win today:</b> tell a problem from a solution in disguise, tell an outcome from an output, and write a first problem statement for your own product.</p>
+
+  <section>
+    <h2>Why start here</h2>
+    <p>The Institute of Digital Government (IDG) frames product thinking as getting the problem right before building. A digital project can be well executed and still fail if it solves the wrong problem. <cite>[IDG Module 1]</cite></p>
+  </section>
+
+  <section>
+    <h2>The three principles</h2>
+    <ol>
+      <li><b>Problems before solutions.</b> Define the problem clearly before choosing a solution or a technology.</li>
+      <li><b>Outcomes over outputs.</b> Aim for the change a product achieves, not only what it delivers.</li>
+      <li><b>Policy, Ops and Tech together.</b> Treat policy, operations and technology as one effort, not separate silos.</li>
+    </ol>
+    <p class="src">Source: <a href="https://www.idg.gov.sg/guides-resources/ai-301-build-with-ai/productthinking1/">IDG Module 1</a> and the <a href="https://www.idg.gov.sg/product-thinking/">pathway overview</a>.</p>
+  </section>
+
+  <section>
+    <h2>Output or outcome?</h2>
+    <p>IDG's pathway asks you to define success by the change achieved. Their example is citizens filling in the same forms again and again across government services. <cite>[IDG Module 3]</cite> The pair below uses that scenario. The wording is mine, as an illustration.</p>
+    <div class="pair">
+      <div><h3>Output (what you deliver)</h3><p>A shared forms feature goes live.</p></div>
+      <div><h3>Outcome (the change)</h3><p>Citizens stop retyping details they already gave.</p></div>
+    </div>
+    <p>An output is something you can ship and tick off. An outcome is a difference in someone's life that you can observe.</p>
+  </section>
+
+  <section>
+    <h2>Check yourself</h2>
+    <p>Answer from memory. Wrong answers teach more than right ones.</p>
+
+    <div class="quiz" data-correct="1">
+      <p class="q">1. Which of these is an outcome?</p>
+      <div class="opts">
+        <button class="opt">We shipped twelve new features this quarter</button>
+        <button class="opt">Citizens no longer retype their personal details</button>
+        <button class="opt">Our redesigned forms app launched on schedule</button>
+        <button class="opt">The team completed every planned sprint review</button>
+      </div>
+      <p class="fb" data-right="It describes a change in what citizens experience." data-wrong="The other three describe things the team did or delivered. Only one describes a change for citizens."></p>
+    </div>
+
+    <div class="quiz" data-correct="3">
+      <p class="q">2. Which statement is a solution disguised as a problem?</p>
+      <div class="opts">
+        <button class="opt">Citizens wait weeks for answers to their enquiries</button>
+        <button class="opt">Enquiry replies take far too long for residents</button>
+        <button class="opt">Residents abandon enquiries before they get any answers</button>
+        <button class="opt">We should build a chatbot for citizen enquiries</button>
+      </div>
+      <p class="fb" data-right="A chatbot is one possible answer. The statement skips straight to it without saying what is going wrong." data-wrong="The right pick names a specific solution. The others describe what goes wrong for people and leave the solution open."></p>
+    </div>
+
+    <div class="quiz" data-correct="2">
+      <p class="q">3. According to IDG, what comes first in a digital project?</p>
+      <div class="opts">
+        <button class="opt">Selecting the best available technology platform</button>
+        <button class="opt">Estimating the total budget for development</button>
+        <button class="opt">Defining the problem clearly before building</button>
+        <button class="opt">Agreeing the launch timeline with sponsors</button>
+      </div>
+      <p class="fb" data-right="Problems before solutions is the first principle." data-wrong="Problems before solutions: the problem definition comes before technology, budget or dates."></p>
+    </div>
+
+    <div class="quiz" data-correct="0">
+      <p class="q">4. The app works well, but citizens still struggle because an internal rule was never reviewed. Which principle was neglected?</p>
+      <div class="opts">
+        <button class="opt">Policy-Ops-Tech integration</button>
+        <button class="opt">Problems before solutions</button>
+        <button class="opt">Outcomes over outputs</button>
+      </div>
+      <p class="fb" data-right="Tech alone could not fix a policy issue. They need to be considered together." data-wrong="The tech was fine. The gap was a policy rule, so the three areas were not treated as one effort."></p>
+    </div>
+    <p class="score" id="score"></p>
+  </section>
+
+  <section>
+    <h2>Your turn</h2>
+    <p>Write the problem your game solves in one or two sentences. Name no feature and no technology.</p>
+    <label for="stmt" class="src">Your problem statement (saved in this browser only)</label>
+    <textarea id="stmt" data-persist placeholder="Example shape: [Who] struggles to [do what] because [what goes wrong today]."></textarea>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="c1" data-persist> It names who has the problem</label></li>
+      <li><label><input type="checkbox" id="c2" data-persist> It says what goes wrong today</label></li>
+      <li><label><input type="checkbox" id="c3" data-persist> It mentions no solution or technology</label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Next</h2>
+    <p>Next: <a href="0002-the-five-whys.html">Lesson 2, The Five Whys</a>, then <a href="0003-the-4cs.html">Lesson 3, The 4Cs</a>.</p>
+    <p>Terms from this lesson are in the <a href="../reference/glossary.html">glossary</a>.</p>
+  </section>
+
+  <footer>
+    <p><b>Read next:</b> <a href="https://www.idg.gov.sg/guides-resources/ai-301-build-with-ai/productthinking1/">IDG Module 1, Understanding the Problem</a>. It is the primary source for this lesson.</p>
+    <p><b>Stuck on something?</b> Ask me. I am your teacher, so bring me questions, your draft statement, or anything in IDG's material that is unclear.</p>
+  </footer>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/persist.js"></script>

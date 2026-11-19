@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Assumptions and Risks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main data-lesson="lesson5">
+  <header style="display:flex;flex-direction:column;gap:0.8rem">
+    <p class="eyebrow">Product thinking · Lesson 5</p>
+    <h1>Assumptions and Risks</h1>
+    <p class="lede">Your game's problem is clear. Now you find out what could sink it, and the cheapest way to learn that.</p>
+  </header>
+
+  <p class="win"><b>Your win today:</b> name your biggest risk and design the simplest test for it.</p>
+
+  <section>
+    <h2>Three types of risk</h2>
+    <p>IDG's starting point: every digital product faces risk. If a project seems entirely risk-free, someone is not looking hard enough. Before building, ask what could go wrong and what is the cheapest way to find out. <cite>[IDG Module 5]</cite></p>
+    <div class="fours">
+      <div><span class="tag">Will it be used?</span><h3>Market risk</h3><p>Will anyone use this? And will it actually solve the problem?</p></div>
+      <div><span class="tag">Can we build it?</span><h3>Technical risk</h3><p>Is this too complex or costly to build, relative to impact?</p></div>
+      <div><span class="tag">Can we deliver?</span><h3>Team risk</h3><p>Do we have the right capabilities to pull this off?</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Four stages of de-risking</h2>
+    <p>Build in stages. At every stage, users have something functional, and at every stage you are learning.</p>
+    <div class="fours">
+      <div><span class="tag">Stage 1</span><h3>Proof of concept</h3><p>One segment, one use case.</p></div>
+      <div><span class="tag">Stage 2</span><h3>Proof of value</h3><p>Can it scale?</p></div>
+      <div><span class="tag">Stage 3</span><h3>Scale</h3><p>Reach as many users as possible.</p></div>
+      <div><span class="tag">Stage 4</span><h3>Maturity</h3><p>Get better over time.</p></div>
+    </div>
+    <p>IDG's examples of starting small and scaling what worked: Amazon started with books, Facebook with one university, Airbnb with the founders' spare room, Netflix with DVD rentals, Grab with taxis only.</p>
+  </section>
+
+  <section>
+    <h2>Case study: booking a health appointment</h2>
+    <p>Hypothesis: make it easier to book vaccines and more people will get vaccinated. The key risk was market risk. IDG describes a two-week A/B test with one variable.</p>
+    <div class="pair">
+      <div><h3>Control group</h3><p>Standard letter. Find a clinic yourself.</p><p><b>0</b> appointments booked.</p></div>
+      <div><h3>Treatment group</h3><p>QR code linking to the booking flow.</p><p><b>24</b> appointments booked. Users shared the link unprompted.</p></div>
+    </div>
+    <p>The first version was a FormSG form feeding an Excel sheet. It was not scalable, and that was not the point: it was the lowest-cost way to validate the approach.</p>
+  </section>
+
+  <section>
+    <h2>De-risking strategies</h2>
+    <ul>
+      <li><b>Market risk:</b> get your product in front of real users as early as possible.</li>
+      <li><b>Technical risk:</b> start small. A proof of concept does not need to be scalable, it needs to be testable.</li>
+      <li><b>Team risk:</b> structure for speed, focus and flexibility, with policy, ops and tech expertise in one room, and clear accountability for every role.</li>
+    </ul>
+    <p class="src">Source: <a href="https://www.idg.gov.sg/guides-resources/ai-301-build-with-ai/productthinking5/">IDG Module 5, Assumptions and Risks</a>. Diagram text transcribed from IDG's images and condensed.</p>
+  </section>
+
+  <section>
+    <h2>Check yourself</h2>
+    <div class="quiz" data-correct="1">
+      <p class="q">1. In the health booking case, which key risk was being tested?</p>
+      <div class="opts">
+        <button class="opt">Technical risk</button>
+        <button class="opt">Market risk</button>
+        <button class="opt">Team risk</button>
+        <button class="opt">Budget risk</button>
+      </div>
+      <p class="fb" data-right="Would people use an easier booking route? That is market risk." data-wrong="The question was whether people would use an easier booking route. That is market risk."></p>
+    </div>
+
+    <div class="quiz" data-correct="3">
+      <p class="q">2. Which stage asks the question: can it scale?</p>
+      <div class="opts">
+        <button class="opt">Proof of concept</button>
+        <button class="opt">Maturity</button>
+        <button class="opt">Scale</button>
+        <button class="opt">Proof of value</button>
+      </div>
+      <p class="fb" data-right="Proof of value asks it. Scale comes after." data-wrong="Proof of value asks it. Proof of concept is one segment, one use case."></p>
+    </div>
+
+    <div class="quiz" data-correct="0">
+      <p class="q">3. Which strategy does IDG give for technical risk?</p>
+      <div class="opts">
+        <button class="opt">Start small with a testable proof of concept</button>
+        <button class="opt">Build the full scalable system before testing it</button>
+        <button class="opt">Hire a larger team before the first build</button>
+        <button class="opt">Wait for complete market research before any building</button>
+      </div>
+      <p class="fb" data-right="A proof of concept needs to be testable, not scalable." data-wrong="IDG says start small. A proof of concept needs to be testable, not scalable."></p>
+    </div>
+
+    <div class="quiz" data-correct="2">
+      <p class="q">4. Why was the FormSG and Excel first version acceptable?</p>
+      <div class="opts">
+        <button class="opt">It would scale later without any further changes</button>
+        <button class="opt">It removed the need for any user testing</button>
+        <button class="opt">It was the cheapest way to validate it</button>
+        <button class="opt">It let the team skip defining the problem</button>
+      </div>
+      <p class="fb" data-right="It was the lowest-cost way to validate the approach." data-wrong="It was not scalable, but it was the lowest-cost way to validate the approach."></p>
+    </div>
+
+    <p class="score" id="score"></p>
+  </section>
+
+  <section>
+    <h2>Your turn</h2>
+    <p>IDG's reflection question: what is the key risk that could prevent your initiative from succeeding, and what is the simplest experiment you could run to find out? Saved in this browser only.</p>
+    <div class="fieldset">
+      <label for="rt" class="src">Which type of risk is it?</label>
+      <select id="rt" data-persist><option value="">Choose one</option><option>Market risk</option><option>Technical risk</option><option>Team risk</option></select>
+      <label for="rk" class="src">The key risk for my game</label><textarea id="rk" data-persist></textarea>
+      <label for="ex" class="src">The simplest experiment to find out</label><textarea id="ex" data-persist></textarea>
+    </div>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="x1" data-persist> The experiment changes one thing</label></li>
+      <li><label><input type="checkbox" id="x2" data-persist> I could run it with real users soon</label></li>
+      <li><label><input type="checkbox" id="x3" data-persist> It does not need anything to be scalable</label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Next</h2>
+    <p>Next: <a href="0006-a-good-customer-experience.html">Lesson 6, A Good Customer Experience</a>. Back to <a href="0004-metrics.html">Lesson 4</a>. Terms are in the <a href="../reference/glossary.html">glossary</a>.</p>
+  </section>
+
+  <footer>
+    <p><b>Read next:</b> <a href="https://www.idg.gov.sg/guides-resources/ai-301-build-with-ai/productthinking5/">IDG Module 5, Assumptions and Risks</a>. It is the primary source for this lesson.</p>
+    <p><b>Stuck on something?</b> Ask me. I am your teacher, so bring me questions, your answers above, or anything unclear.</p>
+  </footer>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/persist.js"></script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>A Good Customer Experience</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main data-lesson="lesson6">
+  <header style="display:flex;flex-direction:column;gap:0.8rem">
+    <p class="eyebrow">Product thinking · Lesson 6</p>
+    <h1>A Good Customer Experience</h1>
+    <p class="lede">Your problem statement, metrics and risks are in hand. Now: what does it feel like to play your game?</p>
+  </header>
+
+  <p class="win"><b>Your win today:</b> stretch your game's experience to 11 stars, then pick what is realistically worth building.</p>
+
+  <section>
+    <h2>Why experience matters</h2>
+    <p>IDG says good customer experience is not a nice-to-have, it is necessary. That matters most for essential public services, where people may not have alternatives. <cite>[IDG Module 6]</cite></p>
+    <p>Strong government digital products often start by addressing a specific, real problem for users.</p>
+  </section>
+
+  <section>
+    <h2>Four design principles</h2>
+    <div class="fours">
+      <div><h3>The product thinks for the user</h3><p>If it needs a lengthy tutorial, that is a signal about the design, not about your users.</p></div>
+      <div><h3>Solve specific frustrations</h3><p>Each feature should address a real, named pain point, not just add capability.</p></div>
+      <div><h3>Make smart trade-offs</h3><p>Get essentials right first. Build a roadmap for everything else.</p></div>
+      <div><h3>Especially when it is mandatory</h3><p>When citizens cannot go elsewhere, the standard for good design is higher, not lower.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Two government examples</h2>
+    <div class="pair">
+      <div><h3>ParkingSG</h3><ul><li>Auto-calculates fees: no mental maths or guessing</li><li>Extend sessions remotely: no rushing back</li><li>Refunds partial sessions: never penalised for leaving early</li></ul></div>
+      <div><h3>Redeem.sg</h3><ul><li>Served three users: organisers, consumers, merchants</li><li>Got the essentials right first</li><li>Clarity on core problems enabled fast, smart trade-offs</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The 11-star framework</h2>
+    <p>A way to stretch your thinking: imagine an exceptionally good customer experience, then work backwards to what is realistically worth building. IDG's ladder uses a hotel arrival.</p>
+    <ol class="chain">
+      <li><span class="why">1 STAR</span>You knock. No one answers.</li>
+      <li><span class="why">5 STARS</span>Door opened. Let in. The baseline, and not enough.</li>
+      <li><span class="why">7 STARS</span>The host knows you surf and leaves a board and local restaurant tips.</li>
+      <li><span class="why">11 STARS</span>An absurd spectacle, far beyond anything realistic.</li>
+    </ol>
+    <p>10 and 11 stars are not the goal, they are the prompt. The exercise forces you past "good enough" to find what is both ambitious and achievable. Somewhere between 5 and 11 lies an experience genuinely worth building.</p>
+    <p class="src">Source: <a href="https://www.idg.gov.sg/guides-resources/ai-301-build-with-ai/productthinking6/">IDG Module 6, A Good Customer Experience</a>. Diagram text transcribed and condensed, the 11-star example paraphrased.</p>
+  </section>
+
+  <section>
+    <h2>Check yourself</h2>
+    <div class="quiz" data-correct="2">
+      <p class="q">1. In the 11-star framework, what is a 5-star experience?</p>
+      <div class="opts">
+        <button class="opt">A delightful surprise nobody would expect</button>
+        <button class="opt">A host who already knows you</button>
+        <button class="opt">The baseline, which is not enough</button>
+        <button class="opt">An impossible spectacle beyond all belief</button>
+      </div>
+      <p class="fb" data-right="Five stars is the baseline: door opened, let in." data-wrong="Five stars is only the baseline: the door is opened and you are let in."></p>
+    </div>
+
+    <div class="quiz" data-correct="0">
+      <p class="q">2. What are 10 and 11 stars for, according to IDG?</p>
+      <div class="opts">
+        <button class="opt">To push past good enough</button>
+        <button class="opt">To set the delivery target</button>
+        <button class="opt">To impress the senior stakeholders</button>
+        <button class="opt">To replace the baseline experience</button>
+      </div>
+      <p class="fb" data-right="They are the prompt, not the goal." data-wrong="They are the prompt that forces you past good enough, not the delivery target."></p>
+    </div>
+
+    <div class="quiz" data-correct="3">
+      <p class="q">3. Which ParkingSG feature solved a specific frustration?</p>
+      <div class="opts">
+        <button class="opt">Added a loyalty points scheme for drivers</button>
+        <button class="opt">Added a leaderboard of frequent parking users</button>
+        <button class="opt">Added a tutorial video for first-time drivers</button>
+        <button class="opt">Refunds partial sessions so nobody is penalised</button>
+      </div>
+      <p class="fb" data-right="People are never penalised for leaving early: a named pain point." data-wrong="The partial-session refund solved a named frustration. A tutorial would signal a design problem."></p>
+    </div>
+
+    <div class="quiz" data-correct="1">
+      <p class="q">4. Why is the design bar higher for mandatory services?</p>
+      <div class="opts">
+        <button class="opt">Because mandatory services always have larger build budgets</button>
+        <button class="opt">Because citizens cannot go elsewhere if it fails</button>
+        <button class="opt">Because regulators inspect every interface detail each year</button>
+        <button class="opt">Because mandatory services tend to draw more complaints</button>
+      </div>
+      <p class="fb" data-right="With no alternative, a poor service leaves people stuck." data-wrong="The reason is that citizens have no alternative if it fails."></p>
+    </div>
+
+    <p class="score" id="score"></p>
+  </section>
+
+  <section>
+    <h2>Your turn</h2>
+    <p>IDG's exercise has two steps. First, map what an 11-star experience looks like for your problem statement, working through each tier. Second, ask what you can realistically deliver, and what would get you closest to that ambition. Saved in this browser only.</p>
+    <div class="fieldset">
+      <label for="s1" class="src">1 star: the worst a player could experience</label><textarea id="s1" data-persist></textarea>
+      <label for="s5" class="src">5 stars: the baseline, nothing special</label><textarea id="s5" data-persist></textarea>
+      <label for="s7" class="src">7 stars: it feels made for them</label><textarea id="s7" data-persist></textarea>
+      <label for="s11" class="src">10 to 11 stars: absurdly good</label><textarea id="s11" data-persist></textarea>
+      <label for="rl" class="src">What can I realistically deliver, and what gets me closest?</label><textarea id="rl" data-persist></textarea>
+    </div>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="y1" data-persist> Each tier names a specific frustration or delight</label></li>
+      <li><label><input type="checkbox" id="y2" data-persist> My realistic version is above the 5-star baseline</label></li>
+      <li><label><input type="checkbox" id="y3" data-persist> It needs no lengthy tutorial</label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Next</h2>
+    <p>Next: <a href="0007-key-takeaways.html">Lesson 7, Key Takeaways</a>. Back to <a href="0005-assumptions-and-risks.html">Lesson 5</a>. Terms are in the <a href="../reference/glossary.html">glossary</a>.</p>
+  </section>
+
+  <footer>
+    <p><b>Read next:</b> <a href="https://www.idg.gov.sg/guides-resources/ai-301-build-with-ai/productthinking6/">IDG Module 6, A Good Customer Experience</a>. It is the primary source for this lesson.</p>
+    <p><b>Stuck on something?</b> Ask me. I am your teacher, so bring me questions, your answers above, or anything unclear.</p>
+  </footer>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/persist.js"></script>
+</body>
+</html>
