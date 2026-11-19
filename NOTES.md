@@ -6,3 +6,4 @@
 - IDG diagrams are PNGs that curl cannot fetch. Open the image URL in the Browser pane and screenshot it to read it (found via img src on the module page).
 - Lessons 2 and 3 are full HTML documents; lesson 1 is a skeleton-less fragment.
 - Lesson numbers match IDG module numbers. Lesson 4 (Metrics) was written after lessons 5-7. All seven IDG modules now have a lesson.
+- Lesson 8 is a synthesis lesson (connections across concepts). It reads earlier lessons' saved answers from localStorage keys ptg-lessonN-<id>, so renaming ids in lessons 1-6 breaks it.

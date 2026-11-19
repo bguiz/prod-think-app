@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Putting It Together</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--rule); }
+th { font: 600 0.7rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.recall .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<main data-lesson="lesson8">
+  <header style="display:flex;flex-direction:column;gap:0.8rem">
+    <p class="eyebrow">Product thinking · Lesson 8</p>
+    <h1>Putting It Together</h1>
+    <p class="lede">Seven lessons, one system. Today you stop learning tools one at a time and see how each one hands something to the next.</p>
+  </header>
+
+  <p class="win"><b>Your win today:</b> trace one idea through every lesson, and check your own game's answers against each other for gaps.</p>
+
+  <section>
+    <h2>One question per tool</h2>
+    <p>IDG's summary is that product thinking is a discipline of asking better questions before reaching for solutions. <cite>[IDG Module 7]</cite> My reading: each tool exists to answer one question that would otherwise be answered by guessing.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Question</th><th>Tool</th><th>Where</th></tr></thead>
+      <tbody><tr><td>What is actually broken?</td><td>Problems before solutions</td><td><a href="0001-problems-before-solutions.html">Lesson 1</a></td></tr><tr><td>Why does it happen?</td><td>Five Whys</td><td><a href="0002-the-five-whys.html">Lesson 2</a></td></tr><tr><td>How do we say it so everyone aims at it?</td><td>4Cs</td><td><a href="0003-the-4cs.html">Lesson 3</a></td></tr><tr><td>How will we know we are progressing?</td><td>SMART, indicators, VCR</td><td><a href="0004-metrics.html">Lesson 4</a></td></tr><tr><td>What could go wrong, and what is the cheapest test?</td><td>Risks and staged delivery</td><td><a href="0005-assumptions-and-risks.html">Lesson 5</a></td></tr><tr><td>What should it feel like, and what is worth building?</td><td>11-star framework</td><td><a href="0006-a-good-customer-experience.html">Lesson 6</a></td></tr></tbody>
+    </table></div>
+    <p>The questions run in order, but the answers are connected. The connections matter more than the list.</p>
+  </section>
+
+  <section>
+    <h2>Six connections</h2>
+    <p>Each card links two or more lessons. These are the links worth remembering when the details fade.</p>
+    <div class="fours">
+      <div><span class="tag">L1 ↔ L4</span><h3>The outcome is what your metric measures</h3><p>Outcomes over outputs sounds like a slogan until you reach metrics. The lagging end of an indicator chain is the outcome, and leading indicators are early shadows of it. A metric that does not move when the problem is solved fails SMART's Relevant. So choosing the lagging indicator is how you put the principle into practice.</p></div>
+      <div><span class="tag">L1 ↔ L2 ↔ L3</span><h3>A solution in disguise skips the cause</h3><p>"We should build a chatbot" jumps over the Five Whys. The 4Cs make that gap visible: its Cause dimension connects back to your whys, and IDG uses the framework once the root cause is found. The order is a dependency, not a menu.</p></div>
+      <div><span class="tag">L2 · L4 · L5 · L6</span><h3>One boundary, four disguises</h3><p>Sphere of influence (Five Whys), Achievable (SMART), technical and team risk (risks) and what you can realistically deliver (11-star) all say the same thing: ambition is bounded by what you can actually control. When you are stuck, ask which of the four boundaries is tight.</p></div>
+      <div><span class="tag">L3 · L4 · L5</span><h3>Evidence at three speeds</h3><p>Confirmation shows the problem is real, before you build. A leading indicator or a small A/B test shows within weeks whether your idea is working. A lagging indicator verifies that real impact happened. Each answers a different doubt, and none replaces the others. (This grouping is my reading.)</p></div>
+      <div><span class="tag">L3 · L4 · L6</span><h3>What deserves your resources and your care</h3><p>Consequence asks what happens if nobody solves it, and warns it may not be worth solving. The value-cost ratio asks what an extra dollar returns. For mandatory services the design bar rises, because citizens cannot go elsewhere. All three ask how much this problem deserves.</p></div>
+      <div><span class="tag">L5 ↔ L6 ↔ L7</span><h3>Ambition sets direction, stages set steps</h3><p>The 11-star ladder tells you where to aim, and the skateboard-before-a-car idea tells you how to start. Five stars is only the baseline, yet each stage must still leave users something functional. So your first version should be small and still good. (My reading of how the two fit.)</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Higher up: a loop, not a line</h2>
+    <p>IDG says product thinking is not a methodology you apply once and set aside, but a set of habits for diagnosing problems, making decisions, and learning from what you build. <cite>[IDG Module 7]</cite> That implies a loop. What you learn from a test in Lesson 5 can send you back to Lesson 2 or 3.</p>
+    <p>This table is my own diagnostic, a place to start looking when something goes wrong.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>What you see</th><th>Look first at</th></tr></thead>
+      <tbody><tr><td>People like it, yet the outcome metric stays flat</td><td>The metric (L4) or who the problem is for (L3, Clarity)</td></tr><tr><td>The team cannot agree what it is building</td><td>The problem statement (L3)</td></tr><tr><td>A fix shipped and the symptom came back</td><td>The root cause (L2)</td></tr><tr><td>A test shows nobody uses it</td><td>Market risk (L5), or the problem is not real (L3, Confirmation)</td></tr><tr><td>It works, but people give up halfway</td><td>The experience (L6)</td></tr></tbody>
+    </table></div>
+    <p>The three shifts (solutions to problems, outputs to outcomes, big bang to staged) are three forms of one move: put off committing to a solution until you have evidence it is the right one. That framing is mine, not IDG's.</p>
+  </section>
+
+  <section>
+    <h2>Check yourself</h2>
+    <p>These questions mix lessons on purpose. Mixing is harder and sticks better.</p>
+    <div class="quiz" data-correct="2">
+      <p class="q">1. Your leading indicator rises, yet the outcome stays flat. What does that suggest?</p>
+      <div class="opts">
+        <button class="opt">The team should immediately scale up the current solution</button>
+        <button class="opt">The outcome metric should simply be dropped from tracking</button>
+        <button class="opt">The indicator may not connect closely to the outcome</button>
+        <button class="opt">The root cause analysis should always stop at five</button>
+      </div>
+      <p class="fb" data-right="SMART asks a metric to move when the problem is solved, and Five Whys asks for causes closely tied to the outcome." data-wrong="A leading indicator is only useful if it connects closely to the outcome. Dropping or scaling are the wrong responses."></p>
+    </div>
+
+    <div class="quiz" data-correct="0">
+      <p class="q">2. Which pair of ideas both limit ambition to what you control?</p>
+      <div class="opts">
+        <button class="opt">Sphere of influence and SMART's Achievable</button>
+        <button class="opt">Consequence and the value-cost ratio</button>
+        <button class="opt">Confirmation and the proof of concept</button>
+        <button class="opt">Clarity and the 11-star top tier</button>
+      </div>
+      <p class="fb" data-right="Both say to stay within what you can actually influence or deliver." data-wrong="Sphere of influence (Five Whys) and Achievable (SMART) both bound ambition by real capacity."></p>
+    </div>
+
+    <div class="quiz" data-correct="3">
+      <p class="q">3. You suspect players want a hint button. What gets evidence fastest?</p>
+      <div class="opts">
+        <button class="opt">Build the whole feature, then wait for year-end results</button>
+        <button class="opt">Debate it with stakeholders until everyone finally agrees together</button>
+        <button class="opt">Poll your friends about hints and call it proof</button>
+        <button class="opt">Run a small A/B test tracking a leading indicator</button>
+      </div>
+      <p class="fb" data-right="A small test plus a leading indicator gives evidence within weeks." data-wrong="Building everything or debating delays evidence, and an opinion poll is not an experiment. A small A/B test with a leading indicator is fastest."></p>
+    </div>
+
+    <div class="quiz" data-correct="1">
+      <p class="q">4. A forms app launches on time, yet citizens still abandon forms. What was likely skipped?</p>
+      <div class="opts">
+        <button class="opt">Hiring a larger delivery team sooner</button>
+        <button class="opt">Measuring the outcome, not just delivery</button>
+        <button class="opt">Adding more features before the launch</button>
+        <button class="opt">Extending the project timeline by months</button>
+      </div>
+      <p class="fb" data-right="On-time delivery is an output. The outcome is whether citizens finish." data-wrong="Delivery on time is an output. The missing step was measuring the outcome."></p>
+    </div>
+
+    <div class="quiz" data-correct="2">
+      <p class="q">5. How do staged delivery and the 11-star framework fit together?</p>
+      <div class="opts">
+        <button class="opt">The 11-star ladder is replaced by stage-by-stage delivery entirely</button>
+        <button class="opt">They are rival methods, so a team picks one</button>
+        <button class="opt">11-star sets the ambition while stages build toward it</button>
+        <button class="opt">Staged delivery only applies after the 11-star work ends</button>
+      </div>
+      <p class="fb" data-right="Aim high with the ladder and start small with the stages. (My reading.)" data-wrong="They work together: the ladder gives direction and stages give the path."></p>
+    </div>
+
+    <p class="score" id="score"></p>
+  </section>
+
+  <section>
+    <h2>Your game, on one page</h2>
+    <p>These are the answers you saved in earlier lessons, in this browser. Read down the column. Each row should explain or follow from the one above it.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Piece</th><th>Your answer</th></tr></thead>
+      <tbody><tr><td>Problem</td><td class="recall" data-key="ptg-lesson1-stmt" data-href="0001-problems-before-solutions.html"></td></tr><tr><td>Root cause (last why)</td><td class="recall" data-key="ptg-lesson2-w5" data-href="0002-the-five-whys.html"></td></tr><tr><td>Cause (4Cs)</td><td class="recall" data-key="ptg-lesson3-ca" data-href="0003-the-4cs.html"></td></tr><tr><td>Metric</td><td class="recall" data-key="ptg-lesson4-mt" data-href="0004-metrics.html"></td></tr><tr><td>Key risk</td><td class="recall" data-key="ptg-lesson5-rk" data-href="0005-assumptions-and-risks.html"></td></tr><tr><td>Simplest test</td><td class="recall" data-key="ptg-lesson5-ex" data-href="0005-assumptions-and-risks.html"></td></tr><tr><td>Realistic experience</td><td class="recall" data-key="ptg-lesson6-rl" data-href="0006-a-good-customer-experience.html"></td></tr></tbody>
+    </table></div>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="g1" data-persist> The cause explains the problem</label></li>
+      <li><label><input type="checkbox" id="g2" data-persist> The metric would move if the cause were fixed</label></li>
+      <li><label><input type="checkbox" id="g3" data-persist> The simplest test addresses the key risk</label></li>
+      <li><label><input type="checkbox" id="g4" data-persist> The experience fits the problem, not just the idea</label></li>
+    </ul>
+    <div class="fieldset">
+      <label for="wk" class="src">The weakest link, and which lesson I will revisit</label><textarea id="wk" data-persist></textarea>
+      <label for="fl" class="src">If my first test fails, which earlier step is most likely wrong, and why?</label><textarea id="fl" data-persist></textarea>
+    </div>
+    <p>Bring me this table. I will look for the row that does not follow from the others.</p>
+  </section>
+
+  <section>
+    <h2>Next</h2>
+    <p>Back to <a href="0007-key-takeaways.html">Lesson 7</a> or start again at <a href="0001-problems-before-solutions.html">Lesson 1</a> with your answers in hand. IDG's pathway continues with an introduction to vibe coding. Terms are in the <a href="../reference/glossary.html">glossary</a>.</p>
+  </section>
+
+  <footer>
+    <p><b>Read next:</b> <a href="https://www.idg.gov.sg/guides-resources/ai-301-build-with-ai/productthinking7/">IDG Module 7, Key Takeaways</a>, then the <a href="https://www.idg.gov.sg/product-thinking/">pathway overview</a>.</p>
+    <p><b>Stuck on something?</b> Ask me. I am your teacher, so bring me a connection you disagree with, or a row that does not fit.</p>
+  </footer>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/persist.js"></script>
+<script>
+  document.querySelectorAll(".recall").forEach(function (td) {
+    var v = "";
+    try { v = (localStorage.getItem(td.dataset.key) || "").trim(); } catch (e) {}
+    if (v) { td.textContent = v; }
+    else { var a = document.createElement("a"); a.href = td.dataset.href; a.textContent = "Not written yet. Open the lesson."; a.className = "empty"; td.appendChild(a); }
+  });
+</script>
+</body>
+</html>
