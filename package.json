@@ -1,0 +1,7 @@
+{
+  "name": "prod-think-app",
+  "private": true,
+  "scripts": {
+    "test": "node --test --experimental-test-coverage --test-coverage-include=assets/**/*.js --test-coverage-lines=80"
+  }
+}
