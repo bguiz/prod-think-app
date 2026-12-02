@@ -7,3 +7,4 @@
 - Lessons 2 and 3 are full HTML documents; lesson 1 is a skeleton-less fragment.
 - Lesson numbers match IDG module numbers. Lesson 4 (Metrics) was written after lessons 5-7. All seven IDG modules now have a lesson.
 - Lesson 8 is a synthesis lesson (connections across concepts). It reads earlier lessons' saved answers from localStorage keys ptg-lessonN-<id>, so renaming ids in lessons 1-6 breaks it.
+- Lesson 9 is a practice-based recap: an invented bin-collection case walked through all six steps, plus recall and teach-back. Lesson 8 is the connections recap.

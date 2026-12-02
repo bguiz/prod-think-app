@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>A Case From Start To Finish</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--rule); }
+th { font: 600 0.7rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+details { background: var(--panel); border-radius: 6px; padding: 0.8rem 1rem; }
+summary { cursor: pointer; font-family: var(--font-head); font-weight: 600; }
+.stage { font: 600 0.72rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+</style>
+</head>
+<body>
+<main data-lesson="lesson9">
+  <header style="display:flex;flex-direction:column;gap:0.8rem">
+    <p class="eyebrow">Product thinking · Lesson 9</p>
+    <h1>A Case From Start To Finish</h1>
+    <p class="lede">Lesson 8 showed how the ideas connect. This one makes you use them, in order, on a problem you have not seen before.</p>
+  </header>
+
+  <p class="win"><b>Your win today:</b> carry one made-up problem from a vague request to a first small test, choosing well at every step without looking anything up.</p>
+
+  <section>
+    <h2>First, recall</h2>
+    <p>Before the case, try to say each lesson's idea from memory. Pulling it out of your head is what makes it stick. Then open the answers and compare.</p>
+    <details>
+      <summary>Show the six questions and their tools</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+        <tbody><tr><td>What is actually broken?</td><td>Problems before solutions, outcomes over outputs, Policy-Ops-Tech together (L1)</td></tr><tr><td>Why does it happen?</td><td>Five Whys, choosing a cause you control and that ties to the outcome (L2)</td></tr><tr><td>How do we say it?</td><td>4Cs: Clarity, Consequence, Cause, Confirmation (L3)</td></tr><tr><td>How will we know?</td><td>SMART metric, leading and lagging indicators, value-cost ratio (L4)</td></tr><tr><td>What could go wrong?</td><td>Market, technical and team risk; staged delivery and small tests (L5)</td></tr><tr><td>What is worth building?</td><td>Design principles and the 11-star ladder (L6)</td></tr></tbody>
+      </table></div>
+    </details>
+  </section>
+
+  <section>
+    <h2>The case</h2>
+    <p>A town council gets complaints about missed bin collections. The head of the department says: "We need a reminders app." <b>This case is invented for practice, including its numbers. It is not from IDG.</b> The way you reason through it follows IDG's material.</p>
+    <p>Answer each question before reading the feedback. A wrong answer costs nothing here.</p>
+
+    <p class="stage">Step 1 · Problem</p>
+    <div class="quiz" data-correct="1">
+      <p class="q">1. The head of department has asked for an app. What do you do first?</p>
+      <div class="opts">
+        <button class="opt">Pick a mobile framework and draft the app screens</button>
+        <button class="opt">Define what is actually going wrong for residents first</button>
+        <button class="opt">Count how many reminders competitor apps send each day</button>
+        <button class="opt">Set the launch date and request the project budget</button>
+      </div>
+      <p class="fb" data-right="Problems before solutions (Lesson 1). An app is a solution in disguise until you know what is going wrong." data-wrong="Start by defining what is going wrong for residents (Lesson 1). Frameworks, competitors and budgets all assume a solution."></p>
+    </div>
+
+    <p class="stage">Step 2 · Root cause</p>
+    <p>You ask why, repeatedly, and get this chain.</p>
+    <ol class="chain"><li><span class="why">RESIDENTS' COMPLAINT</span>Bins are left uncollected</li><li><span class="why">WHY?</span>Residents put bins out on the wrong day</li><li><span class="why">WHY?</span>The collection day changed after a route redesign</li><li><span class="why">WHY?</span>Change notices went only to a website few residents visit</li><li><span class="why">WHY?</span>No one owns telling residents about route changes</li></ol>
+    <div class="quiz" data-correct="3">
+      <p class="q">2. Which cause is best to fix, going by the Five Whys guidance?</p>
+      <div class="opts">
+        <button class="opt">Residents should simply check the website more often</button>
+        <button class="opt">The national waste policy needs to be rewritten</button>
+        <button class="opt">Collection crews should drive faster between the streets</button>
+        <button class="opt">No one owns telling residents about route changes</button>
+      </div>
+      <p class="fb" data-right="It is within the council's control and closely connected to the outcome (Lesson 2)." data-wrong="Blaming residents treats the symptom, a national policy is outside your sphere of influence, and crew speed is unrelated. Lesson 2 asks for a cause you control that ties to the outcome."></p>
+    </div>
+
+    <p class="stage">Step 3 · Problem statement</p>
+    <div class="quiz" data-correct="0">
+      <p class="q">3. Which line is the best Confirmation in your 4Cs statement?</p>
+      <div class="opts">
+        <button class="opt">60% of missed collections followed a route change</button>
+        <button class="opt">Complaints feel as if they keep rising lately</button>
+        <button class="opt">Everyone on the team agrees that it matters</button>
+        <button class="opt">A competitor council has launched a reminder app</button>
+      </div>
+      <p class="fb" data-right="Confirmation is evidence the problem is real (Lesson 3). A specific figure beats a feeling. (The 60% is invented.)" data-wrong="Confirmation asks for evidence that the problem is real and significant (Lesson 3). Feelings, agreement and competitors are not evidence."></p>
+    </div>
+
+    <p class="stage">Step 4 · Metric</p>
+    <div class="quiz" data-correct="2">
+      <p class="q">4. Which of these is the outcome, the lagging end of the chain?</p>
+      <div class="opts">
+        <button class="opt">Reminder app downloads reaching five thousand this quarter</button>
+        <button class="opt">Notices published on the council website each week</button>
+        <button class="opt">Cut monthly missed collections from 200 to 120</button>
+        <button class="opt">Residents who say they like the reminder idea</button>
+      </div>
+      <p class="fb" data-right="Fewer missed collections is the change itself (Lessons 1 and 4). The others are outputs or opinions." data-wrong="The outcome is the change for residents: fewer missed collections. Downloads and notices are outputs, and liking an idea is not a result."></p>
+    </div>
+
+    <p class="stage">Step 5 · Risk</p>
+    <p>The key risk is market risk: will residents act on reminders at all?</p>
+    <div class="quiz" data-correct="1">
+      <p class="q">5. What is the simplest experiment, in the spirit of the health booking case?</p>
+      <div class="opts">
+        <button class="opt">Build the whole app first and then watch downloads</button>
+        <button class="opt">Text a reminder to one street, compare with another</button>
+        <button class="opt">Hire a larger team before running any first test</button>
+        <button class="opt">Wait a full year to collect complete annual data</button>
+      </div>
+      <p class="fb" data-right="Two groups, one variable, a short time (Lesson 5)." data-wrong="The pattern from Lesson 5 is a small test with a comparison group and one variable. Building everything or waiting a year learns too late."></p>
+    </div>
+
+    <p class="stage">Step 6 · Experience</p>
+    <div class="quiz" data-correct="3">
+      <p class="q">6. Which first version is a skateboard that is still genuinely good?</p>
+      <div class="opts">
+        <button class="opt">A citywide app with maps, chat, rewards and reminders</button>
+        <button class="opt">A one-off letter that explains the new route map</button>
+        <button class="opt">A website banner telling residents to check back often</button>
+        <button class="opt">A text the evening before, on changed routes only</button>
+      </div>
+      <p class="fb" data-right="Small and still functional, aimed at a named frustration (Lessons 5 and 6)." data-wrong="The first version should be small yet good. The text targets the exact frustration. The app is a car, and the letter and banner are barely the 5-star baseline."></p>
+    </div>
+
+    <p class="score" id="score"></p>
+    <p>Notice how little technology ended up in the answer. The "app" never had to be built to learn whether reminders help. That is the loop from Lesson 8 in practice.</p>
+  </section>
+
+  <section>
+    <h2>Teach it back</h2>
+    <p>Explain the whole chain to a friend who has never heard of it, in four sentences or fewer. Saying it plainly shows what you really know. Saved in this browser only.</p>
+    <div class="fieldset">
+      <label for="tb" class="src">My four-sentence explanation of product thinking</label><textarea id="tb" data-persist></textarea>
+      <label for="tc" class="src">The step I found hardest, and why</label><textarea id="tc" data-persist></textarea>
+    </div>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="t1" data-persist> I used no jargon a friend would not know</label></li>
+      <li><label><input type="checkbox" id="t2" data-persist> I started with the problem, not a solution</label></li>
+      <li><label><input type="checkbox" id="t3" data-persist> I mentioned how I would find out cheaply if I was wrong</label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Make it last</h2>
+    <p>Memory fades unless you return to it. My suggestion, not IDG's: redo this page's recall table from memory in three days, again in a week, and again in a month. Each time, try the case without looking at the feedback first.</p>
+    <p>Back to <a href="0008-putting-it-together.html">Lesson 8</a>, or start the journey again at <a href="0001-problems-before-solutions.html">Lesson 1</a>. Terms are in the <a href="../reference/glossary.html">glossary</a>.</p>
+  </section>
+
+  <footer>
+    <p><b>Read next:</b> <a href="https://www.idg.gov.sg/product-thinking/">IDG Product Thinking overview</a>, the full pathway these lessons follow.</p>
+    <p><b>Stuck on something?</b> Ask me. I am your teacher, so bring me your teach-back and I will test it, or ask for a fresh case to practise on.</p>
+  </footer>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/persist.js"></script>
+</body>
+</html>
